@@ -545,6 +545,7 @@ td.nowrap{white-space:nowrap}
 .kprf{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
 .kprc textarea{resize:vertical}
 .kpcircles.n6{gap:6px}.kpcircles.n6 .kpct{font-size:11.5px;gap:4px;padding:0 2px}.kpcircles.n6 .kpcv svg{width:22px;height:22px}.kpcircles.n6 .kpcv b{font-size:12.5px}.kpcircles.n6 .kpc.big .kpcv b{font-size:16px}.kpcircles.n6 .kpcw{font-size:10.5px}
+.kpcircles.n7{gap:4px}.kpcircles.n7 .kpc{padding:6px 2px}.kpcircles.n7 .kpct{font-size:10.5px;line-height:1.25}.kpcircles.n7 .kpcv svg{width:18px;height:18px}.kpcircles.n7 .kpcv b{font-size:11.5px}.kpcircles.n7 .kpc.big .kpcv b{font-size:14.5px}.kpcircles.n7 .kpcw{font-size:10px}
 /* v2.5 سجل الحضور */
 .atag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .atag.a-abs{background:rgba(239,68,68,.15);color:#e04343}.atag.a-late{background:rgba(245,158,11,.16);color:#d98a04}

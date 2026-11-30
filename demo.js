@@ -463,7 +463,7 @@ window.MBCO_DEMO = (function () {
   function kpiDemo(from, to, emp) {
     kpnInit();
     var T = opDay(); to = to || T; from = from || to.slice(0, 8) + '01';
-    var S = { weights: { ENF: { att: 25, punc: 15, prod: 30, cdc: 20, notes: 10 }, STN: { att: 30, punc: 20, prod: 30, notes: 20 }, SUP: { att: 30, punc: 20, rate: 50 }, ADM: { att: 30, punc: 20, rate: 50 } }, target: 25, vioEq: 5, cdcMin: 30, bands: [90, 80, 70], sickW: 0.5, notesOn: true, notesFrom: T.slice(0, 8) + '01' };
+    var S = { weights: { ENF: { att: 25, punc: 15, prod: 30, cdc: 20, notes: 10 }, STN: { att: 30, punc: 20, prod: 30, notes: 20 }, SUP: { att: 15, punc: 10, visit: 30, distatt: 15, teamins: 10, rate: 20 }, ADM: { att: 30, punc: 20, rate: 50 } }, sup: { brk: 3, chk: 3, late: 0.5 }, target: 25, vioEq: 5, cdcMin: 30, bands: [90, 80, 70], sickW: 0.5, notesOn: true, notesFrom: T.slice(0, 8) + '01' };
     var P = [['10171', 'سليمان الحازمي', 'Sulaiman A. Alhazmi', 'ENF', 'قائد فريق الضبط', 'Enforcement Team Leader', '2021-09-07'], ['10090', 'سامي الهوساوي', 'Sami A. Alhawsawi', 'SUP', 'مشرف وردية', 'Shift Supervisor', '2021-01-06', 'ENF'],
       ['10675', 'عماد برناوي', 'Emad A. Barnawi', 'ENF', 'مفتش تذاكر', 'Ticket Inspector', '2022-03-14'], ['12272', 'سعدي المالكي', 'Sadi S. Almalki', 'ENF', 'مفتش تذاكر', 'Ticket Inspector', '2024-02-01'],
       ['10101', 'عبدالله عبدالمطلب', 'Abdullah Z. Abdulmuttalib', 'ENF', 'مفتش تذاكر', 'Ticket Inspector', '2021-01-06'], ['11686', 'عمر رمضان', 'Omar A. Ramadan', 'ENF', 'مفتش تذاكر', 'Ticket Inspector', '2023-05-20'],
@@ -475,7 +475,7 @@ window.MBCO_DEMO = (function () {
       ['11294', 'مهند الأمير', 'Muhannad E. Alamir', 'ADM', 'إداري عمليات', 'Operations Admin', '2023-04-16'], ['11935', 'علي الشهراني', 'Ali A. Alshahrani', 'ADM', 'إداري عمليات', 'Operations Admin', '2024-03-17']];
     var seed = 3, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     var days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5) + 1);
-    var mk = function (q, team, n) {
+    var mk = function (q, team, n, base) {
       var work = Math.max(1, Math.round(n * (0.75 + rnd() * 0.2))), pres = work - Math.round(rnd() * 2), abs = Math.round(rnd() * 2), onT = pres - Math.round(rnd() * 3 * (1 - q));
       var enf = team === 'ENF' ? Math.round(work * (12 + q * 12)) : 0, vio = team === 'ENF' ? Math.round(work * (0.6 + q * 1.8)) : 0, stn = team === 'STN' ? Math.round(work * (18 + q * 14)) : 0;
       var arrN = team === 'ENF' ? Math.round(work * (1 + rnd() * 2)) : 0, arrOk = Math.round(arrN * (0.75 + q * 0.24));
@@ -484,22 +484,29 @@ window.MBCO_DEMO = (function () {
       var sc = isA ? { att: r1(pres / (pres + abs) * 100), punc: r1(onT / Math.max(1, pres) * 100), rate: r1(Math.round((3 + q * 2) * 5) / 5 / 5 * 100) }
         : { att: r1(pres / (pres + abs) * 100), punc: r1(onT / Math.max(1, pres) * 100), prod: r1(Math.min(100, ops / (work * 25) * 100)), notes: 100 - nN * 5 };
       if (team === 'ENF') sc.cdc = arrN ? r1(arrOk / arrN * 100) : null;
+      var sup = null;   // 2.8: معايير المشرفين (المحطات فيها زيارات، التذاكر بدون)
+      if (team === 'SUP') {
+        var sh = Math.max(1, Math.round(work * 0.9)), stnSup = base === 'STN', vD = stnSup ? Math.round(sh * 6 * (0.45 + q * 0.5)) : 0, ot = Math.round(sh * (0.7 + q * 0.3)), at = Math.round(sh * (0.85 + q * 0.15)), tN = sh, z = Math.round(sh * (1 - q) * 0.3);
+        sup = { shifts: sh, tl: sh - 1, sb: 1, vShifts: stnSup ? sh : 0, brk: Math.round(vD / 2), chk: vD - Math.round(vD / 2), vDone: vD, vTarget: stnSup ? sh * 6 : 0, dist: sh, onTime: ot, att: at, tN: tN, tOk: tN - z,
+          zero: Array.from({ length: z }, function (_, i) { return add(to, -3 - i * 4) + ' · STN 1'; }) };
+        sc.visit = stnSup ? r1(vD / (sh * 6) * 100) : null; sc.distatt = r1((ot + (sh - ot) * 0.5 + at) / (sh * 2) * 100); sc.teamins = r1((tN - z) / tN * 100);
+      }
       if (isA) { enf = vio = stn = arrN = arrOk = 0; ops = 0; }
       var W = S.weights[team], sw = 0, sv = 0, contrib = {};
       Object.keys(W).forEach(function (k) { if (sc[k] !== null && sc[k] !== undefined) { sw += W[k]; sv += W[k] * sc[k]; } });
       Object.keys(W).forEach(function (k) { if (sc[k] !== null && sc[k] !== undefined) contrib[k] = r1(W[k] * sc[k] / sw); });
       var ov = r1(sv / sw), band = ov >= 90 ? 'A' : ov >= 80 ? 'B' : ov >= 70 ? 'C' : 'D';
-      return { overall: ov, band: band, scores: sc, contrib: contrib, raw: { workDays: work, activeDays: work, present: pres, absent: abs, leave: 0, onTime: onT, late: pres - onT, stn: stn, enf: enf, vio: vio, fines: vio * 140, ops: ops, perDay: r1(ops / work), cdc: isA ? 0 : arrN + 1, arrN: arrN, arrOk: arrOk, arrAvg: isA ? null : Math.round(8 + (1 - q) * 20), notesN: nN, notesPts: nN * 5 } };
+      return { overall: ov, band: band, scores: sc, contrib: contrib, raw: { workDays: work, activeDays: work, present: pres, absent: abs, leave: 0, onTime: onT, late: pres - onT, stn: stn, enf: enf, vio: vio, fines: vio * 140, ops: ops, perDay: r1(ops / work), cdc: isA ? 0 : arrN + 1, arrN: arrN, arrOk: arrOk, arrAvg: isA ? null : Math.round(8 + (1 - q) * 20), notesN: nN, notesPts: nN * 5, sup: sup } };
     };
     var qual = {}; P.forEach(function (p, i) { qual[p[0]] = [0.95, 0.85, 0.7, 0.9, 0.55, 0.8, 0.65, 0.75, 0.97, 0.88, 0.92, 0.6, 0.78, 0.83, 0.9, 0.86, 0.8, 0.7][i]; });
-    var rank = P.map(function (p) { var x = mk(qual[p[0]], p[3], days); return { id: p[0], name: p[1], name_en: p[2], team: p[3], base: p[7] || p[3], overall: x.overall, band: x.band, scores: x.scores, raw: x.raw }; })
+    var rank = P.map(function (p) { var x = mk(qual[p[0]], p[3], days, p[7] || p[3]); return { id: p[0], name: p[1], name_en: p[2], team: p[3], base: p[7] || p[3], overall: x.overall, band: x.band, scores: x.scores, raw: x.raw }; })
       .sort(function (a, b) { return b.overall - a.overall; });
     var avg = function (t) { var l = rank.filter(function (r) { return r.team === t; }); return Math.round(l.reduce(function (a, r) { return a + r.overall; }, 0) / l.length * 10) / 10; };
     var out = { from: from, to: to, today: T, generated: T + ' ' + new Date().toTimeString().slice(0, 5), settings: S, rank: rank, teamAvg: { ENF: avg('ENF'), STN: avg('STN'), SUP: avg('SUP'), ADM: avg('ADM') }, sources: { historyRows: 5164 }, dict: {}, me: { id: '10190', group: 'MGR', approve: true, note: true, rate: true, pending: KPN.filter(function (n) { return n.status === 'بانتظار الاعتماد'; }).length }, excluded: { unknown: [{ id: '11035', name: '', name_en: '', stn: 0, enf: 0, vio: 0, cdc: 5 }, { id: 'مدير النظام', name: '', name_en: '', stn: 0, enf: 0, vio: 0, cdc: 1 }], adm: [] } };
     if (emp) {
       var p = P.filter(function (x) { return x[0] === emp; })[0];
       if (p) {
-        var x = mk(qual[emp], p[3], days), long = days > 62, series = [], q0 = qual[emp];
+        var x = mk(qual[emp], p[3], days, p[7] || p[3]), long = days > 62, series = [], q0 = qual[emp];
         if (long) { for (var m = from.slice(0, 7); m <= to.slice(0, 7); m = add(m + '-28', 5).slice(0, 7)) series.push({ k: m, overall: Math.round(Math.min(100, (q0 * 100 - 8) + rnd() * 16) * 10) / 10 }); }
         else { for (var d = from; d <= to; d = add(d, 1)) series.push({ k: d, overall: rnd() < 0.15 ? null : Math.round(Math.min(100, (q0 * 100 - 15) + rnd() * 25) * 10) / 10 }); }
         var team = rank.filter(function (r) { return r.team === p[3]; }), pos = 0; team.forEach(function (r, i) { if (r.id === emp) pos = i + 1; });
