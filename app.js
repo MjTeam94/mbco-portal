@@ -72,7 +72,7 @@
     if (q >= 0) {   // رابط من تلقرام: #/reports?date=2026-11-25
       var m = h.slice(q).match(/date=(\d{4}-\d{2}-\d{2})/);
       h = h.slice(0, q);
-      if (m) st.date = m[1];
+      if (m) { st.date = m[1]; if (h.slice(0, q) === 'reports') st.repType = (h.slice(q).match(/type=(\w+)/) || [])[1] || 'full'; }
       try { history.replaceState(null, '', location.pathname + location.search + '#/' + h); } catch (e) {}
     }
     return h || 'home';
@@ -171,7 +171,7 @@
     var r = route();
     if (!st.sections.some(function (s) { return s.key === r; })) r = 'home';
     if (r === 'home') loadHome(false);
-    else if (r === 'reports') loadHome(true);
+    else if (r === 'reports') loadReports();
     else if (r === 'settings') renderSettings();
     else loadSection(r);
   }
@@ -236,7 +236,7 @@
       last = s.group;
       var b = badges[s.key];
       nav += '<a class="nav' + (s.key === r ? ' active' : '') + '" href="#/' + esc(s.key) + '"' + (s.key === r ? ' aria-current="page"' : '') + '>' +
-        icon(ICONS[s.key] ? s.key : 'reports') + '<span class="l">' + esc(st.lang === 'en' ? s.en : s.ar) + '</span>' +
+        icon(ICONS[s.key] ? s.key : 'reports') + '<span class="l">' + esc(s.key === 'reports' && /^(التقرير اليومي|Daily report)$/.test(st.lang === 'en' ? s.en : s.ar) ? t('rep_page') : st.lang === 'en' ? s.en : s.ar) + '</span>' +
         (b ? '<span class="badge num" data-badge="' + esc(s.key) + '">' + b + '</span>' : '') + '</a>';
     });
     var u = st.user || {};
@@ -291,17 +291,9 @@
     var page = isReport ? 'reports' : 'home';
     var draw = function (d) {
       if (route() !== page) return;
-      main.innerHTML = isReport
-        ? '<div class="reptool noprint"><div><h1 style="margin:0;font-size:22px">' + t('report_title') + '</h1><div class="muted" style="font-size:13px">' + t('rep_hint') + '</div></div><span class="spacer"></span>' +
-          (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') +
-          '<span id="repStatus" class="muted" role="status" style="font-size:13px"></span>' +
-          '<button type="button" class="btn" id="repDl">' + icon('download') + t('rep_download') + '</button>' +
-          '<button type="button" class="btn primary" id="repSend">' + icon('send') + t('rep_send') + '</button></div>' +
-          '<div class="sheet" id="reportSheet">' + reportPages(d).map(function (p, i) {
-            return (i ? '<div class="pgsep noprint"><span>' + t('rx_page2') + '</span></div>' : '') + '<div class="reppage">' + p + '</div>';
-          }).join('') + '</div>'
-        : homeHTML(d, false);
-      bindHome(isReport);
+      if (isReport) { if (repT(repType()).day) repDayDraw(main, d); return; }   // v2.9: صفحة التقارير
+      main.innerHTML = homeHTML(d, false);
+      bindHome(false);
     };
     var loadRx = function (d, force) {
       var rk = 'rx|' + d.date, mem = st.rx && st.rx.date === d.date ? st.rx : null;
@@ -349,7 +341,7 @@
       '<div style="width:' + hole + 'px;height:' + hole + 'px">' + inner + '</div></div>';
   }
 
-  function homeHTML(d, isReport) {
+  function homeHTML(d, isReport, short) {
     var L = st.lang === 'en';
     var secOK = function (k) { return st.sections.some(function (s) { return s.key === k; }); };
     var openLink = function (k) { return secOK(k) && !isReport ? '<a class="open noprint" href="#/' + k + '">' + t('open_section') + '</a>' : ''; };
@@ -359,7 +351,7 @@
         '<div class="reptitle"><b>' + t('report_title') + '</b><span>' + t('report_sub') + '</span></div><span class="spacer"></span>' +
         '<div class="repmeta"><span class="tag b-accent ltr">' + t('daily') + ' · ' + esc(d.date) + '</span>' +
         '<span class="muted">' + t('prepared') + ' <span class="num ltr">' + esc(d.updated || '') + '</span>' + (st.user ? ' · ' + esc(st.user.name) : '') + '</span></div></div>';
-      h += rxSummaryHTML(rxFor(d), d);
+      h += rxSummaryHTML(rxFor(d), d, short);
     } else {
       h += '<div class="pagehead"><div><h1>' + t('home_title') + '</h1><div class="sub num">' + esc(d.date) + (d.isToday ? ' · ' + t('last_update') + ' ' + esc(d.updated) : '') + '</div></div>' +
         (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') + '</div>';
@@ -480,7 +472,7 @@
         return '<tr><td><b>' + esc(tr(p.name)) + '</b> <span class="muted num">' + esc(p.id) + '</span></td><td>' + esc(tr(p.team)) + '</td><td>' + esc(tr(p.post) || '—') + '</td><td class="b num">' + p.cdc + '</td><td class="b num">' + p.ins + '</td><td class="b num">' + p.vio + '</td><td class="ltr num">' + esc(p.car || '—') + '</td><td>' + (p.att ? '<span class="tag b-' + p.attTone + '">' + esc(tr(p.att)) + '</span>' : '—') + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="empty">' + t('no_data') + '</td></tr>') + '</tbody></table></div></section>';
     }
-    if (isReport) h += '<div class="repfoot"><span>' + t('source') + '</span><span class="ltr">MBCO · Modern Bus Company Limited · ' + esc(d.date) + (rxFor(d) ? ' · 1 / 2' : '') + '</span></div>';
+    if (isReport) h += '<div class="repfoot"><span>' + t('source') + '</span><span class="ltr">MBCO · Modern Bus Company Limited · ' + esc(d.date) + (rxFor(d) && !short ? ' · 1 / 2' : '') + '</span></div>';
     return h;
   }
 
@@ -543,7 +535,7 @@
     if (ta.length) P.push(ta.join('، و'));
     return P.join('. ') + '.';
   }
-  function rxSummaryHTML(rx, d) {
+  function rxSummaryHTML(rx, d, short) {
     if (!rx) return '';
     var s = rx.sum, a = rx.act;
     var tile = function (l, v, sub, tone) { return '<div class="kpi' + (tone ? ' ' + tone : '') + '"><span class="l">' + l + '</span><span class="v num">' + v + '</span>' + (sub ? '<span class="rxsub">' + sub + '</span>' : '') + '</div>'; };
@@ -558,12 +550,12 @@
       tile(t('rx_k_top'), s.top ? '<span class="ltr">' + esc(s.top.route) + '</span>' : '—', s.top ? '<span class="rxd t-muted">' + s.top.n + ' ' + t('rx_reports') + ' · <span class="ltr">' + esc(s.top.col) + '</span></span>' : '') +
       '</div><p class="rxremark">' + esc(rxRemark(rx)) + '</p>' +
       '<div class="rxact"><b>' + t('rx_action') + '</b>' + depts.map(function (x) { return '<span class="tag ' + x[1] + '">' + t('rx_d_' + x[0]) + ' · <span class="num">' + (a[x[0]] || 0) + '</span></span>'; }).join('') +
-      '<span class="muted" style="font-size:12px">' + t('rx_details') + '</span></div></section>';
+      (short ? '' : '<span class="muted" style="font-size:12px">' + t('rx_details') + '</span>') + '</div></section>';
   }
   function rxSec(cls, letter, title, sub, to, toCls, body) {
     return '<section class="card rxsec ' + cls + '"><div class="chead"><span class="rxl">' + letter + '</span><h2>' + title + (sub ? ' <small>' + sub + '</small>' : '') + '</h2><span class="tag ' + toCls + ' rxto">' + t('rx_to') + to + '</span></div>' + body + '</section>';
   }
-  function rxDeptHTML(rx, d) {
+  function rxDeptHTML(rx, d, only) {
     var h = '<div class="rephead"><div class="logo"><b>MBCO</b><small>Modern Bus Company Limited</small></div><div class="vsep"></div>' +
       '<div class="reptitle"><b>' + t('rx_p2') + '</b><span>' + t('rx_p2_sub') + '</span></div><span class="spacer"></span>' +
       '<div class="repmeta"><span class="tag b-accent ltr">' + t('daily') + ' · ' + esc(rx.date) + '</span></div></div>';
@@ -577,7 +569,7 @@
       return t('rx_uniform') + (x.place ? ' · ' + esc(tr(x.place)) : '');
     };
     var rep = rx.sum.repeaters || [];
-    h += rxSec('s-a', t('rx_a'), t('rx_drivers_t'), tf('rx_drivers_n', { n: rx.driversTotal }), t('rx_d_drivers'), 'b-bad',
+    var secA = rxSec('s-a', t('rx_a'), t('rx_drivers_t'), tf('rx_drivers_n', { n: rx.driversTotal }), t('rx_d_drivers'), 'b-bad',
       (dr.length ? '<div class="tblwrap"><table class="tbl rxt"><thead><tr><th>' + t('rx_c_id') + '</th><th>' + t('rx_c_driver') + '</th><th>' + t('rx_c_phone') + '</th><th>' + t('rx_c_issue') + '</th><th>' + t('rx_c_busroute') + '</th><th>' + t('rx_c_time') + '</th><th>' + t('rx_c_30') + '</th></tr></thead><tbody>' +
         dr.map(function (x) {
           return '<tr><td class="num">' + (x.id ? esc(x.id) : '<span class="muted">' + t('rx_noid') + '</span>') + '</td><td>' + esc(tr(x.name) || '—') + '</td><td class="ltr num">' + esc(x.phone || '—') + '</td><td>' + issue(x) + '</td>' +
@@ -590,7 +582,7 @@
     // ب. ITS
     var its = rx.its, rec = its.filter(function (b) { return b.n30 >= 2; }).length;
     var src = function (b) { return b.src === 'cdc' ? t('rx_src_cdc') + (b.cdcN > 1 ? ' ×' + b.cdcN : '') : t('rx_src_rdy') + (b.place ? ' · ' + esc(tr(b.place)) : ''); };
-    h += rxSec('s-b', t('rx_b'), t('rx_its_t'), tf('rx_its_n', { n: rx.itsTotal }) + (rec ? tf('rx_its_rec', { n: rec }) : ''), t('rx_d_its'), 'b-info',
+    var secB = rxSec('s-b', t('rx_b'), t('rx_its_t'), tf('rx_its_n', { n: rx.itsTotal }) + (rec ? tf('rx_its_rec', { n: rec }) : ''), t('rx_d_its'), 'b-info',
       (its.length ? '<div class="tblwrap"><table class="tbl rxt"><thead><tr><th>' + t('rx_c_bus') + '</th><th>' + t('rx_c_fault') + '</th><th>' + t('rx_c_src') + '</th><th>' + t('rx_c_first') + '</th><th>' + t('rx_c_rep') + '</th><th>' + t('rx_c_open') + '</th></tr></thead><tbody>' +
         its.map(function (b) {
           return '<tr><td class="ltr"><b>' + esc(b.bus) + '</b></td><td>' + b.faults.map(function (f) { return t('rx_f_' + f); }).join(' · ') + '</td><td>' + src(b) + '</td><td class="num ltr">' + esc(String(b.first || '').slice(5)) + '</td>' +
@@ -619,7 +611,9 @@
     };
     var sug = hot.peak ? '<div class="rxsug"><b>' + t('rx_suggest') + '</b> ' + tf('rx_sug', { r: esc(hot.peak.route), c: esc(hot.peak.col) }) + (hot.stations[0] ? tf('rx_sug_st', { s: esc(tr(hot.stations[0].name)) }) : '') + '.</div>' : '';
     var dBody = '<span class="rxh">' + t('rx_hot_routes') + '</span>' + hbars(hot.routes) + '<span class="rxh">' + t('rx_hot_st') + '</span>' + hbars(hot.stations) + sug;
-    h += '<div class="rx2">' + rxSec('s-c', t('rx_c'), t('rx_cdc_t'), '', t('rx_d_cdc'), 'b-accent', cBody) + rxSec('s-d', t('rx_d'), t('rx_hot_t'), '', t('rx_d_enf'), 'b-ok', dBody) + '</div>';
+    var secC = rxSec('s-c', t('rx_c'), t('rx_cdc_t'), '', t('rx_d_cdc'), 'b-accent', cBody), secD = rxSec('s-d', t('rx_d'), t('rx_hot_t'), '', t('rx_d_enf'), 'b-ok', dBody);
+    if (only) return rxOnly(rx, only, { a: secA, b: secB, c: secC, d: secD }[only]);   // v2.9: تقرير القسم لحاله
+    h += secA + secB + '<div class="rx2">' + secC + secD + '</div>';
     h += '<div class="repfoot"><span>' + t('rx_foot30') + '</span><span class="ltr">MBCO · Modern Bus Company Limited · ' + esc(rx.date) + ' · 2 / 2</span></div>';
     return h;
   }
@@ -747,13 +741,14 @@
       : '\n⚠️ مطلوب إجراء: السائقين ' + a.drivers + ' · ITS ' + a.its + ' · CDC ' + a.cdc + ' · التذاكر ' + a.enf + ' · الأسطول ' + a.fleet;
   }
   function makeReport(send) {
-    var d = st.home; if (!d) return;
+    var cur = st.repCur;
+    if (!cur || cur.meta.notReady || !cur.meta.file) { toast(t('rep_wait')); return; }
     var status = document.getElementById('repStatus');
     var btns = [document.getElementById('repSend'), document.getElementById('repDl')];
     var busy = function (on, msg) { btns.forEach(function (b) { if (b) b.disabled = on; }); if (status) status.textContent = msg || ''; };
-    var filename = 'MBCO-Daily-Report-' + d.date + '.pdf';
+    var filename = cur.meta.file;
     busy(true, t('rep_making'));
-    var htmls = rxFor(d) ? reportPages(d) : [homeHTML(d, true)];
+    var htmls = cur.meta.pdf || cur.pages;
     htmls.reduce(function (p, html) {
       return p.then(function (acc) { return renderReportCanvas(html).then(function (c) { acc.push(c); return acc; }); });
     }, Promise.resolve([])).then(function (canvases) {
@@ -771,13 +766,388 @@
       document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
       if (!send) { busy(false, t('rep_saved')); return; }
       busy(true, t('rep_sending'));
-      return api('sendReport', { date: d.date, filename: filename, caption: reportCaption(d) + rxCaption(d), pdf: bufToB64(pdf.buffer) })
+      return api('sendReport', { date: cur.meta.date, kind: cur.ty, filename: filename, caption: cur.meta.caption, pdf: bufToB64(pdf.buffer) })
         .then(function () { busy(false, t('rep_sent')); toast(t('rep_sent')); });
     }).catch(function (e) {
       busy(false, '');
       if (/render|Security|tainted/i.test(String(e && e.message || e)) || (e && e.name === 'SecurityError')) { toast(t('rep_fallback')); window.print(); }
       else toast(errText(e));
     });
+  }
+
+  /* ---------------- صفحة «التقارير» (v2.9) ----------------
+     نوع التقرير من الأعلى: اليومي الشامل · اليومي المختصر · كل قسم لحاله (السائقين · ITS · CDC · نقاط التركز)
+     · الحضور والغياب لفترة · المشرفين لفترة. كلها بنفس التصميم وتطلع PDF (عربي/إنجليزي · داكن/فاتح). */
+  var REP_TYPES = [
+    { k: 'full', ic: 'reports', day: 1 }, { k: 'short', ic: 'home', day: 1 },
+    { k: 'drivers', ic: 'car', day: 1, sec: 'a' }, { k: 'its', ic: 'alert', day: 1, sec: 'b' },
+    { k: 'cdc', ic: 'cdc', day: 1, sec: 'c' }, { k: 'hot', ic: 'ins', day: 1, sec: 'd' },
+    { k: 'att', ic: 'att', period: 1 }, { k: 'sup', ic: 'people', period: 1 }
+  ];
+  function repT(k) { for (var i = 0; i < REP_TYPES.length; i++) if (REP_TYPES[i].k === k) return REP_TYPES[i]; return REP_TYPES[0]; }
+  function repType() { var k = st.repType || ls.get('mbco_rep') || 'full'; return repT(k).k; }
+  function repRange() {
+    var T = todayStr();
+    if (!st.repTo) st.repTo = T;
+    if (!st.repFrom) st.repFrom = T.slice(0, 8) + '01';
+    if (st.repFrom > st.repTo) { var x = st.repFrom; st.repFrom = st.repTo; st.repTo = x; }
+    return { from: st.repFrom, to: st.repTo };
+  }
+  function repAddDays(d, n) { var p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
+  function repPreset(k) {
+    var T = todayStr();
+    if (k === 'w') return { from: repAddDays(T, -6), to: T };
+    if (k === 'm') return { from: T.slice(0, 8) + '01', to: T };
+    var f = repAddDays(T.slice(0, 8) + '01', -1);
+    return { from: f.slice(0, 8) + '01', to: f };
+  }
+
+  function loadReports() {
+    var T = repT(repType());
+    var df = document.getElementById('dateField'); if (df) df.classList.toggle('hide', !T.day);
+    if (T.day) return loadHome(true);
+    return loadPeriodRep(T.k);
+  }
+
+  function repToolbar(ty) {
+    var T = repT(ty), R = repRange();
+    var h = '<div class="reptool noprint"><div><h1 style="margin:0;font-size:22px">' + t('rep_page') + '</h1><div class="muted" style="font-size:13px">' + t(T.day ? 'rep_hint' : 'rep_hint_p') + '</div></div><span class="spacer"></span>' +
+      (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') +
+      '<span id="repStatus" class="muted" role="status" style="font-size:13px"></span>' +
+      '<button type="button" class="btn" id="repDl">' + icon('download') + t('rep_download') + '</button>' +
+      '<button type="button" class="btn primary" id="repSend">' + icon('send') + t('rep_send') + '</button></div>';
+    h += '<div class="reptypes noprint" role="tablist" aria-label="' + esc(t('rep_type')) + '">' + REP_TYPES.map(function (x) {
+      var on = x.k === ty;
+      return '<button type="button" role="tab" class="rtype' + (on ? ' on' : '') + '" data-rtype="' + x.k + '" aria-selected="' + on + '">' + icon(x.ic) +
+        '<span><b>' + t('rt_' + x.k) + '</b><small>' + t('rt_' + x.k + '_d') + '</small></span><em>' + t(x.day ? 'rt_day' : 'rt_period') + '</em></button>';
+    }).join('') + '</div>';
+    if (T.period) {
+      var pr = [['w', 'p_week'], ['m', 'p_month'], ['p', 'p_pmonth']].map(function (p) {
+        var r = repPreset(p[0]), on = r.from === R.from && r.to === R.to;
+        return '<button type="button" data-rp="' + p[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + t(p[1]) + '</button>';
+      }).join('');
+      h += '<div class="repperiod noprint"><div class="seg" role="group">' + pr + '</div>' +
+        '<label class="field">' + t('p_from') + '<input class="input num" type="date" id="rpFrom" value="' + esc(R.from) + '" max="' + todayStr() + '"></label>' +
+        '<label class="field">' + t('p_to') + '<input class="input num" type="date" id="rpTo" value="' + esc(R.to) + '" max="' + todayStr() + '"></label></div>';
+    }
+    return h;
+  }
+
+  function repDraw(main, ty, pages, meta) {
+    st.repCur = { ty: ty, pages: pages, meta: meta };
+    main.innerHTML = repToolbar(ty) + '<div class="sheet" id="reportSheet">' + pages.map(function (p, i) {
+      return (i ? '<div class="pgsep noprint"><span>' + tf('rep_pg', { n: i + 1 }) + '</span></div>' : '') + '<div class="reppage">' + p + '</div>';
+    }).join('') + '</div>';
+    main.querySelectorAll('[data-rtype]').forEach(function (b) {
+      b.onclick = function () { st.repType = b.getAttribute('data-rtype'); ls.set('mbco_rep', st.repType); render(); };
+    });
+    main.querySelectorAll('[data-rp]').forEach(function (b) {
+      b.onclick = function () { var r = repPreset(b.getAttribute('data-rp')); st.repFrom = r.from; st.repTo = r.to; loadReports(); };
+    });
+    var f = document.getElementById('rpFrom'), to = document.getElementById('rpTo');
+    if (f) f.onchange = function () { if (f.value) { st.repFrom = f.value; loadReports(); } };
+    if (to) to.onchange = function () { if (to.value) { st.repTo = to.value; loadReports(); } };
+    var sb = document.getElementById('repSend'); if (sb) sb.onclick = function () { makeReport(true); };
+    var db = document.getElementById('repDl'); if (db) db.onclick = function () { makeReport(false); };
+  }
+
+  /* ---------- التقارير اليومية ---------- */
+  function repDayDraw(main, d) {
+    var ty = repType(), T = repT(ty), rx = rxFor(d), pages, meta;
+    var wait = '<section class="card"><div class="' + (st.rxErr ? 'err' : 'empty') + '">' + (st.rxErr ? esc(t('rx_fail') + st.rxErr) : t('rx_loading')) + '</div></section>';
+    if (ty === 'full') {
+      pages = reportPages(d);
+      meta = { file: 'MBCO-Daily-Report-' + d.date + '.pdf', caption: reportCaption(d) + rxCaption(d), date: d.date, pdf: rx ? pages : [homeHTML(d, true)] };
+    } else if (ty === 'short') {
+      pages = [homeHTML(d, true, true)];
+      meta = { file: 'MBCO-Daily-Summary-' + d.date + '.pdf', caption: reportCaption(d) + rxCaption(d), date: d.date };
+    } else {
+      pages = [rx ? rxDeptHTML(rx, d, T.sec) : wait];
+      meta = { file: 'MBCO-' + { a: 'Drivers', b: 'ITS', c: 'CDC-Quality', d: 'Hotspots' }[T.sec] + '-' + d.date + '.pdf', caption: rx ? rxOneCaption(rx, T.sec) : '', date: d.date, notReady: !rx };
+    }
+    repDraw(main, ty, pages, meta);
+  }
+  function rxOneCaption(rx, k) {
+    var s = rx.sum, en = st.lang === 'en';
+    var head = '📊 MBCO · ' + t('rto_' + k) + '\n📅 ' + rx.date + '\n';
+    if (k === 'a') return head + (en ? 'Drivers flagged: ' : 'السائقون المرصودون: ') + rx.driversTotal + ' · ' + t('rx_k_unreach') + ': ' + s.unreach.n + (s.repeaters.length ? '\n' + t('rx_follow') + ': ' + s.repeaters.join('، ') : '');
+    if (k === 'b') return head + t('rx_k_its') + ': ' + rx.itsTotal + ' · ' + tf('rx_recurring', { n: rx.its.filter(function (b) { return b.n30 >= 2; }).length });
+    if (k === 'c') return head + t('rx_all') + ': ' + rx.cdcq.total + ' · ' + t('rx_effective') + ': ' + rx.cdcq.effective + ' · ' + t('rx_wasted') + ': ' + rx.cdcq.wasted + ' · ' + t('rx_lost') + ': ' + rx.cdcq.lostMin + ' ' + t('min');
+    return head + (rx.hot.peak ? tf('rx_sug', { r: rx.hot.peak.route, c: rx.hot.peak.col }) : '');
+  }
+  /** رأس + بطاقات سياق + القسم لحاله (يستدعيه rxDeptHTML لما only محدد) */
+  function rxOnly(rx, k, body) {
+    var s = rx.sum, tile = function (l, v, tone, sub) { return '<div class="kpi' + (tone ? ' ' + tone : '') + '"><span class="l">' + l + '</span><span class="v num">' + v + '</span>' + (sub ? '<span class="rxsub">' + sub + '</span>' : '') + '</div>'; };
+    var tiles = '';
+    if (k === 'a') {
+      var noT = rx.drivers.filter(function (x) { return x.issue === 'noticket'; }).length;
+      tiles = tile(t('rto_a_n'), fmtN(rx.driversTotal), rx.driversTotal ? 'bad' : '') + tile(t('rx_k_unreach'), fmtN(s.unreach.n)) + tile(t('rx_r_wrong') + ' / ' + t('rx_r_off'), fmtN(rx.cdcq.phoneIssues)) +
+        tile(t('rx_noticket'), fmtN(noT)) + tile(t('rx_k_uni'), fmtN(s.uniform.n)) + tile(t('rto_a_rep'), fmtN(s.repeaters.length), s.repeaters.length ? 'warn' : '');
+    } else if (k === 'b') {
+      var cnt = function (f) { return rx.its.filter(function (b) { return b.faults.indexOf(f) >= 0; }).length; };
+      tiles = tile(t('rx_k_its'), fmtN(rx.itsTotal), rx.itsTotal ? 'warn' : '') + tile(t('rto_b_rec'), fmtN(rx.its.filter(function (b) { return b.n30 >= 2; }).length)) +
+        tile(t('rx_f_cctv'), fmtN(cnt('cctv'))) + tile(t('rx_f_screens'), fmtN(cnt('screens'))) + tile(t('rx_f_validator'), fmtN(cnt('validator'))) + tile(t('rx_d_fleet') + ' · ' + t('rx_fleet_line'), fmtN(rx.fleet.length));
+    } else if (k === 'c') {
+      var q = rx.cdcq;
+      tiles = tile(t('rx_all'), fmtN(q.total)) + tile(t('rx_k_eff'), s.eff.rate === null ? '—' : s.eff.rate + '%', '', rxDelta(s.eff.rate, s.eff.avg7, t('rx_pts'), false)) + tile(t('rx_effective'), fmtN(q.effective)) +
+        tile(t('rx_wasted'), fmtN(q.wasted), q.wasted ? 'bad' : '') + tile(t('rx_k_cdc') + ' · ' + t('rx_vs7'), fmtN(s.cdc.avg7));
+    } else {
+      var h0 = rx.hot, r0 = h0.routes[0], s0 = h0.stations[0];
+      tiles = tile(t('rx_k_top'), s.top ? '<span class="ltr">' + esc(s.top.route) + '</span>' : '—', '', s.top ? '<span class="rxd t-muted">' + s.top.n + ' ' + t('rx_reports') + ' · <span class="ltr">' + esc(s.top.col) + '</span></span>' : '') +
+        tile(t('rto_d_route'), r0 ? '<span class="ltr">' + esc(tr(r0.name)) + '</span>' : '—', '', r0 ? '<span class="rxd t-muted num">' + r0.n + '</span>' : '') +
+        tile(t('rto_d_st'), s0 ? esc(tr(s0.name)) : '—', '', s0 ? '<span class="rxd t-muted num">' + s0.n + '</span>' : '') + tile(t('rx_k_cdc'), fmtN(s.cdc.n), '', rxDelta(s.cdc.n, s.cdc.avg7, t('rx_above'), true));
+    }
+    return '<div class="rephead"><div class="logo"><b>MBCO</b><small>Modern Bus Company Limited</small></div><div class="vsep"></div>' +
+      '<div class="reptitle"><b>' + t('rto_' + k) + '</b><span>' + t('rto_' + k + '_s') + '</span></div><span class="spacer"></span>' +
+      '<div class="repmeta"><span class="tag b-accent ltr">' + t('daily') + ' · ' + esc(rx.date) + '</span><span class="muted">' + t('prepared') + ' <span class="num ltr">' + esc((st.home && st.home.updated) || '') + '</span>' + (st.user ? ' · ' + esc(st.user.name) : '') + '</span></div></div>' +
+      '<section class="card"><div class="kpis rx6">' + tiles + '</div></section>' + body +
+      '<div class="repfoot"><span>' + (k === 'a' || k === 'b' ? t('rx_foot30') : t('source')) + '</span><span class="ltr">MBCO · Modern Bus Company Limited · ' + esc(rx.date) + '</span></div>';
+  }
+
+  /* ---------- تقارير الفترات ---------- */
+  function loadPeriodRep(ty) {
+    var main = document.getElementById('main'), R = repRange(), mk = ty + '|' + R.from + '|' + R.to;
+    st.repData = st.repData || {};
+    var draw = function (D) {
+      if (route() !== 'reports' || repType() !== ty || !D) return;
+      var pages = ty === 'att' ? repAttPages(D) : repSupPages(D);
+      var cap = ty === 'att' ? repAttCaption(D) : repSupCaption(D);
+      repDraw(main, ty, pages, { file: 'MBCO-' + (ty === 'att' ? 'Attendance' : 'Supervisors') + '-' + D.from + '_' + D.to + '.pdf', caption: cap, date: D.to });
+    };
+    var mem = st.repData[mk], force = st.fresh; st.fresh = false;
+    if (mem && !force) { draw(mem.d); if (Date.now() - mem.at < 120000) return; }
+    else repDraw(main, ty, ['<section class="card"><div class="loading"><div class="spin"></div>' + t('loading') + '</div></section>'], { file: '', caption: '', notReady: true });
+    setSync(true);
+    api(ty === 'att' ? 'repAtt' : 'repSup', { from: R.from, to: R.to, fresh: !!force }).then(function (j) {
+      if (j.data && j.data.dict) addDict(j.data.dict);
+      st.repData[mk] = { d: j.data, at: Date.now() };
+      var R2 = repRange(); if (R2.from === R.from && R2.to === R.to) draw(j.data);
+    }).catch(function (e) {
+      if (mem) toast(errText(e)); else if (route() === 'reports' && repType() === ty) failBox(main, e, function () { loadPeriodRep(ty); });
+    }).then(function () { setSync(false); });
+  }
+  function repHead(title, sub, from, to, gen) {
+    return '<div class="rephead"><div class="logo"><b>MBCO</b><small>Modern Bus Company Limited</small></div><div class="vsep"></div>' +
+      '<div class="reptitle"><b>' + title + '</b><span>' + sub + '</span></div><span class="spacer"></span>' +
+      '<div class="repmeta"><span class="tag b-accent ltr">' + esc(from) + (to && to !== from ? ' → ' + esc(to) : '') + '</span>' +
+      '<span class="muted">' + t('prepared') + ' <span class="num ltr">' + esc(gen || '') + '</span>' + (st.user ? ' · ' + esc(st.user.name) : '') + '</span></div></div>';
+  }
+  function repFoot(note, D, i, n) { return '<div class="repfoot"><span>' + note + '</span><span class="ltr">MBCO · Modern Bus Company Limited · ' + esc(D.from) + ' → ' + esc(D.to) + (n > 1 ? ' · ' + i + ' / ' + n : '') + '</span></div>'; }
+  function repTile(l, v, tone, sub) { return '<div class="kpi' + (tone ? ' ' + tone : '') + '"><span class="l">' + l + '</span><span class="v num">' + v + '</span>' + (sub ? '<span class="rxsub">' + sub + '</span>' : '') + '</div>'; }
+  function repPct(a, b) { return b ? Math.round(a / b * 1000) / 10 : null; }
+  function repDonut(segs, size, inner) {
+    var tot = segs.reduce(function (a, s) { return a + s.n; }, 0), acc = 0, hole = Math.round(size * 0.66);
+    var g = tot ? segs.filter(function (s) { return s.n; }).map(function (s) { var a = acc / tot * 100; acc += s.n; return s.c + ' ' + a.toFixed(2) + '% ' + (acc / tot * 100).toFixed(2) + '%'; }).join(',') : 'var(--track) 0 100%';
+    return '<div class="ring" style="width:' + size + 'px;height:' + size + 'px;background:conic-gradient(' + g + ')"><div style="width:' + hole + 'px;height:' + hole + 'px">' + inner + '</div></div>';
+  }
+  /** جدول طويل ← صفحات: يرجع مصفوفة HTML لكل صفحة */
+  function repChunks(items, per) { var out = []; for (var i = 0; i < items.length; i += per) out.push(items.slice(i, i + per)); return out.length ? out : [[]]; }
+  function repTeam(c) { return !c ? '—' : t('team_' + c) !== 'team_' + c ? t('team_' + c) : tr(c); }
+  function repDow(d) { var p = d.split('-').map(Number), w = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); return st.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][w] : ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][w]; }
+
+  /* ===== تقرير الحضور والغياب ===== */
+  var ATT_K = [['abs', 'var(--bad)'], ['late', 'var(--warn)'], ['perm', 'var(--c1)'], ['wd', 'var(--c2)'], ['sick', 'var(--c3)'], ['lv', 'var(--c4)']];
+  function repAttCalc(D) {
+    var en = st.lang === 'en', E = D.emps || {}, m = {}, days = {}, teams = {}, tot = { abs: 0, late: 0, lateMin: 0, perm: 0, wd: 0, sick: 0, lv: 0, pend: 0 }, recs = { abs: [], late: [], perm: [], wd: [], sick: [], lv: [] };
+    var nm = function (id, fb) { var e = E[id]; return (e ? (en ? e.en || e.ar : e.ar || e.en) : '') || tr(fb) || id; };
+    var P = function (id, fb) {
+      if (!m[id]) { var e = E[id] || {}; m[id] = { id: id, name: nm(id, fb), team: e.team || '', sched: (D.sched || {})[id] || 0, abs: 0, late: 0, lateMin: 0, perm: 0, wd: 0, sick: 0, lv: 0 }; }
+      return m[id];
+    };
+    Object.keys(D.sched || {}).forEach(function (id) { if (E[id] && E[id].active !== false) P(id); });
+    (D.rows || []).forEach(function (r) {
+      var d = r[0], id = String(r[1]), st0 = r[3], k = st0 === 'غياب' ? 'abs' : st0 === 'تأخير' ? 'late' : st0 === 'استئذان' ? 'perm' : st0 === 'انسحاب' ? 'wd' : st0 === 'إجازة' ? (r[9] ? 'sick' : 'lv') : '';
+      if (!k) return;
+      var p = P(id, r[2]); p[k]++; tot[k]++;
+      if (k === 'late') { var mn = Number(r[5]) || 0; p.lateMin += mn; tot.lateMin += mn; }
+      if (/بانتظار/.test(r[7] || '')) tot.pend++;
+      var dd = days[d] = days[d] || { abs: 0, late: 0, perm: 0, wd: 0, sick: 0, lv: 0 }; dd[k]++;
+      var tm = p.team || '—', tt = teams[tm] = teams[tm] || { abs: 0, late: 0, perm: 0, wd: 0, sick: 0, lv: 0 }; tt[k]++;
+      recs[k].push({ d: d, id: id, name: p.name, team: p.team, lt: r[4], min: r[5], note: r[6], rev: r[7] });
+    });
+    var list = Object.keys(m).map(function (id) {
+      var p = m[id], off = p.sick + p.lv, need = p.sched - off;
+      p.total = p.abs + p.late + p.perm + p.wd + p.sick;
+      p.rate = p.sched ? (need > 0 ? Math.max(0, Math.round((need - p.abs) / need * 1000) / 10) : null) : null;
+      return p;
+    }).sort(function (a, b) { return (b.abs * 3 + b.late + b.perm + b.wd + b.sick) - (a.abs * 3 + a.late + a.perm + a.wd + a.sick) || a.name.localeCompare(b.name); });
+    var S = list.reduce(function (a, p) { return a + p.sched; }, 0), need = S - tot.sick - tot.lv;
+    tot.rate = S && need > 0 ? Math.max(0, Math.round((need - tot.abs) / need * 1000) / 10) : null;
+    tot.sched = S;
+    return { list: list, days: days, teams: teams, tot: tot, recs: recs };
+  }
+  function repAttPages(D) {
+    var C = repAttCalc(D), T = C.tot, pages = [];
+    var lbl = function (k) { return t('ak_' + k); };
+    var tone = T.rate === null ? 'muted' : T.rate >= 95 ? 'ok' : T.rate >= 90 ? 'warn' : 'bad';
+    // ص1: الملخص والرسوم
+    var p1 = repHead(t('rt_att'), t('rta_sub'), D.from, D.to, D.generated);
+    p1 += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rta_sum') + '</h2></div><div class="rta-top">' +
+      '<div class="ringbox">' + ring(T.rate, toneColor(tone), '<b class="num t-' + tone + '" style="font-size:22px">' + (T.rate === null ? '—' : T.rate + '%') + '</b><span class="muted" style="font-size:11px">' + t('attendance') + '</span>', 120) +
+      '<span class="s num">' + tf('rta_sched', { n: fmtN(T.sched) }) + '</span></div>' +
+      '<div class="kpis rx6">' + repTile(lbl('abs'), fmtN(T.abs), T.abs ? 'bad' : '', T.pend ? '<span class="rxd t-warn">' + tf('rta_pend', { n: T.pend }) + '</span>' : '') +
+      repTile(lbl('late'), fmtN(T.late), T.late ? 'warn' : '', '<span class="rxd t-muted num">' + fmtN(T.lateMin) + ' ' + t('min') + '</span>') +
+      repTile(lbl('perm'), fmtN(T.perm)) + repTile(lbl('wd'), fmtN(T.wd)) + repTile(lbl('sick'), fmtN(T.sick)) + repTile(lbl('lv'), fmtN(T.lv)) + '</div></div></section>';
+    // الرسم اليومي (أو شهري لو الفترة طويلة)
+    var keys = [], d0 = D.from;
+    for (var g = 0; d0 <= D.to && g < 400; g++, d0 = repAddDays(d0, 1)) keys.push(d0);
+    var byMonth = keys.length > 62, buckets = [];
+    if (byMonth) {
+      var mm = {}; keys.forEach(function (d) { var k = d.slice(0, 7); if (!mm[k]) { mm[k] = { k: k, abs: 0, late: 0, perm: 0, wd: 0, sick: 0, lv: 0 }; buckets.push(mm[k]); } var x = C.days[d]; if (x) ATT_K.forEach(function (a) { mm[k][a[0]] += x[a[0]]; }); });
+    } else buckets = keys.map(function (d) { var x = C.days[d] || {}; var o = { k: d }; ATT_K.forEach(function (a) { o[a[0]] = x[a[0]] || 0; }); return o; });
+    var mx = Math.max.apply(null, buckets.map(function (b) { return ATT_K.reduce(function (a, k) { return a + b[k[0]]; }, 0); }).concat([1]));
+    var legend = '<div class="legend">' + ATT_K.map(function (a) { return '<span><i style="background:' + a[1] + '"></i>' + lbl(a[0]) + '</span>'; }).join('') + '</div>';
+    p1 += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t(byMonth ? 'rta_bymonth' : 'rta_byday') + '</h2>' + legend + '</div>' +
+      '<div class="rcols">' + buckets.map(function (b) {
+        var n = ATT_K.reduce(function (a, k) { return a + b[k[0]]; }, 0);
+        return '<div class="col" title="' + esc(b.k) + ': ' + n + '">' + (n ? '<b class="num">' + n + '</b>' : '') + '<div class="stk" style="height:' + Math.round(n / mx * 100) + '%">' +
+          ATT_K.filter(function (a) { return b[a[0]]; }).map(function (a) { return '<i style="flex:' + b[a[0]] + ' 1 0;background:' + a[1] + '"></i>'; }).join('') + '</div></div>';
+      }).join('') + '</div><div class="rcols-l">' + buckets.map(function (b, i) {
+        var show = byMonth || buckets.length <= 16 || i % Math.ceil(buckets.length / 16) === 0;
+        return '<span class="num ltr">' + (show ? (byMonth ? b.k.slice(2) : b.k.slice(8)) : '') + '</span>';
+      }).join('') + '</div></section>';
+    // التوزيع حسب النوع · الفريق · أكثر الموظفين
+    var segs = ATT_K.map(function (a) { return { n: T[a[0]], c: a[1] }; }), all = segs.reduce(function (a, s) { return a + s.n; }, 0);
+    var donut = '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rta_bytype') + '</h2></div><div class="rta-donut">' +
+      repDonut(segs, 150, '<b class="num" style="font-size:24px">' + all + '</b><span class="muted" style="font-size:11px">' + t('rta_recs') + '</span>') +
+      '<div class="rta-leg">' + ATT_K.map(function (a) { return '<div><i style="background:' + a[1] + '"></i><span>' + lbl(a[0]) + '</span><b class="num">' + T[a[0]] + '</b><em class="num">' + (all ? Math.round(T[a[0]] / all * 100) : 0) + '%</em></div>'; }).join('') + '</div></div></section>';
+    var tk = Object.keys(C.teams).sort(), tmax = Math.max.apply(null, tk.map(function (k) { return ATT_K.reduce(function (a, x) { return a + C.teams[k][x[0]]; }, 0); }).concat([1]));
+    var teams = '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rta_byteam') + '</h2></div><div class="rbars">' + (tk.length ? tk.map(function (k) {
+      var x = C.teams[k], n = ATT_K.reduce(function (a, q) { return a + x[q[0]]; }, 0);
+      return '<div class="rbar"><span>' + esc(repTeam(k === '—' ? '' : k)) + '</span><div class="stack" style="width:' + Math.max(4, Math.round(n / tmax * 100)) + '%">' + ATT_K.filter(function (q) { return x[q[0]]; }).map(function (q) { return '<span style="flex:' + x[q[0]] + ' 1 0;background:' + q[1] + '"></span>'; }).join('') + '</div><b class="num">' + n + '</b></div>';
+    }).join('') : '<div class="empty">' + t('no_data') + '</div>') + '</div></section>';
+    var top = C.list.filter(function (p) { return p.total; }).slice(0, 10), pmax = Math.max.apply(null, top.map(function (p) { return p.total; }).concat([1]));
+    var topH = '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rta_top') + '</h2></div><div class="rbars">' + (top.length ? top.map(function (p) {
+      return '<div class="rbar"><span>' + esc(p.name) + '</span><div class="stack" style="width:' + Math.max(4, Math.round(p.total / pmax * 100)) + '%">' + ATT_K.filter(function (q) { return p[q[0]] && q[0] !== 'lv'; }).map(function (q) { return '<span style="flex:' + p[q[0]] + ' 1 0;background:' + q[1] + '"></span>'; }).join('') + '</div><b class="num">' + p.total + '</b></div>';
+    }).join('') : '<div class="empty t-ok">' + t('rta_clean') + '</div>') + '</div></section>';
+    p1 += '<div class="rx3">' + donut + teams + topH + '</div>';
+    // ص2: جدول الموظفين
+    var head = '<tr><th>#</th><th>' + t('col_emp') + '</th><th>' + t('rta_c_team') + '</th><th>' + t('rta_c_sched') + '</th>' + ATT_K.map(function (a) { return '<th>' + lbl(a[0]) + '</th>'; }).join('') + '<th>' + t('attendance') + '</th></tr>';
+    var empPages = repChunks(C.list, 40).map(function (ch, pi) {
+      return '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rta_emps') + ' <small>' + tf('rta_emps_n', { n: C.list.length }) + '</small></h2></div>' +
+        '<div class="tblwrap"><table class="tbl rxt"><thead>' + head + '</thead><tbody>' + (ch.length ? ch.map(function (p, i) {
+          var rt = p.rate === null ? '<span class="muted">—</span>' : '<b class="num t-' + (p.rate >= 95 ? 'ok' : p.rate >= 90 ? 'warn' : 'bad') + '">' + p.rate + '%</b>';
+          var c = function (k, bad) { return '<td class="num' + (p[k] && bad ? ' t-bad b' : '') + '">' + (p[k] ? p[k] + (k === 'late' && p.lateMin ? ' <small class="muted">(' + p.lateMin + ' ' + t('min') + ')</small>' : '') : '<span class="muted">·</span>') + '</td>'; };
+          return '<tr><td class="num muted">' + (pi * 40 + i + 1) + '</td><td><b>' + esc(p.name) + '</b> <span class="muted num">' + esc(p.id) + '</span></td><td>' + esc(repTeam(p.team)) + '</td><td class="num">' + (p.sched || '—') + '</td>' +
+            c('abs', 1) + c('late') + c('perm') + c('wd') + c('sick') + c('lv') + '<td>' + rt + '</td></tr>';
+        }).join('') : '<tr><td colspan="11" class="empty">' + t('no_data') + '</td></tr>') + '</tbody></table></div></section>';
+    });
+    // ص3+: السجل التفصيلي حسب النوع
+    var blocks = [];
+    ATT_K.forEach(function (a) {
+      var L = C.recs[a[0]]; if (!L.length) return;
+      repChunks(L, 34).forEach(function (ch, ci) {
+        blocks.push({ n: ch.length + 3, html: '<section class="card rta-log"><div class="chead"><span class="rta-dot" style="background:' + a[1] + '"></span><h2>' + lbl(a[0]) + ' <small>' + L.length + (ci ? ' · ' + t('rta_cont') : '') + '</small></h2></div>' +
+          '<div class="tblwrap"><table class="tbl rxt"><thead><tr><th>' + t('rta_c_date') + '</th><th>' + t('col_emp') + '</th><th>' + t('rta_c_team') + '</th><th>' + t('rta_c_det') + '</th><th>' + t('rta_c_rev') + '</th></tr></thead><tbody>' +
+          ch.map(function (r) {
+            var det = a[0] === 'late' ? (r.min ? r.min + ' ' + t('min') : '') : (a[0] === 'sick' || a[0] === 'lv') ? tr(r.lt) : '';
+            det = [det, tr(r.note)].filter(String).join(' · ');
+            return '<tr><td class="num ltr">' + esc(r.d.slice(5)) + ' <small class="muted">' + repDow(r.d) + '</small></td><td><b>' + esc(r.name) + '</b> <span class="muted num">' + esc(r.id) + '</span></td><td>' + esc(repTeam(r.team)) + '</td>' +
+              '<td class="twrap">' + (esc(det) || '<span class="muted">—</span>') + '</td><td>' + (r.rev ? '<span class="tag ' + (/بانتظار/.test(r.rev) ? 'b-warn' : 'b-muted') + '">' + esc(tr(r.rev)) + '</span>' : '') + '</td></tr>';
+          }).join('') + '</tbody></table></div></section>' });
+      });
+    });
+    var logPages = [], cur = [], rows = 0;
+    blocks.forEach(function (b) { if (rows + b.n > 42 && cur.length) { logPages.push(cur); cur = []; rows = 0; } cur.push(b.html); rows += b.n; });
+    if (cur.length) logPages.push(cur);
+    var all2 = [p1].concat(empPages).concat(logPages.map(function (L, i) { return (i === 0 ? '<div class="rta-h"><h2>' + t('rta_log') + '</h2><span class="muted">' + t('rta_log_s') + '</span></div>' : '') + L.join(''); }));
+    var N = all2.length;
+    return all2.map(function (h, i) { return (i ? repHead(t('rt_att'), t('rta_sub'), D.from, D.to, D.generated) : '') + h + repFoot(t('rta_foot'), D, i + 1, N); });
+  }
+  function repAttCaption(D) {
+    var T = repAttCalc(D).tot, en = st.lang === 'en';
+    return '📊 MBCO · ' + t('rt_att') + '\n📅 ' + D.from + ' → ' + D.to + '\n' + t('attendance') + ': ' + (T.rate === null ? '—' : T.rate + '%') +
+      '\n' + t('ak_abs') + ' ' + T.abs + ' · ' + t('ak_late') + ' ' + T.late + ' (' + T.lateMin + ' ' + t('min') + ') · ' + t('ak_perm') + ' ' + T.perm + ' · ' + t('ak_wd') + ' ' + T.wd + ' · ' + t('ak_sick') + ' ' + T.sick +
+      '\n👤 ' + (en ? '' : 'أرسله: ') + (st.user ? st.user.name : '');
+  }
+
+  /* ===== تقرير المشرفين ===== */
+  function repSupRow(s) {
+    var r = s.raw || {}, u = r.sup || { shifts: 0, tl: 0, sb: 0, vShifts: 0, brk: 0, chk: 0, vDone: 0, vTarget: 0, dist: 0, onTime: 0, att: 0, tN: 0, tOk: 0, zero: [] };
+    return { r: r, u: u, distOn: repPct(u.onTime, u.shifts), distAny: repPct(u.dist, u.shifts), att: repPct(u.att, u.shifts), vis: u.vTarget ? repPct(u.vDone, u.vTarget) : null, team: repPct(u.tOk, u.tN),
+      late: Math.max(0, u.dist - u.onTime), miss: Math.max(0, u.shifts - u.dist), zero: Math.max(0, u.tN - u.tOk), self: s.car && s.car.closed ? repPct(s.car.self, s.car.closed) : null };
+  }
+  function repFr(a, b, sep) { return '<span class="ltr num">' + a + (sep || ' / ') + b + '</span>'; }
+  function repSupName(s) { return st.lang === 'en' ? (s.name_en || tr(s.name)) : (s.name || s.name_en); }
+  function repSupRole(s) {
+    var lv = s.level === 'TL' ? t('rts_tl') : /STANDBY|SB/.test(s.level) ? t('rts_sb') : t('rts_sup');
+    return lv + (s.shift ? ' · ' + tf('rts_shift', { n: s.shift }) : '') + (s.base ? ' · ' + repTeam(s.base) : '');
+  }
+  function repBand(s) { return s.overall === null ? '<span class="tag b-muted">—</span>' : '<span class="tag ' + ({ A: 'b-ok', B: 'b-accent', C: 'b-warn', D: 'b-bad' }[s.band] || 'b-muted') + '"><span class="num">' + s.overall + '</span> · ' + esc(s.band) + '</span>'; }
+  function repTone(v) { return v === null || v === undefined ? 'muted' : v >= 90 ? 'ok' : v >= 75 ? 'warn' : 'bad'; }
+  function repSupPages(D) {
+    var fin = function (v) { return typeof v === 'number' && !isFinite(v) ? null : v; };
+    var L = (D.sups || []).map(function (s) { s.overall = fin(s.overall); if (s.overall === null) s.band = ''; Object.keys(s.scores || {}).forEach(function (k) { s.scores[k] = fin(s.scores[k]); }); return s; }), rows = L.map(repSupRow);
+    var sum = function (f) { return rows.reduce(function (a, x) { return a + (f(x) || 0); }, 0); };
+    var sh = sum(function (x) { return x.u.shifts; });
+    var tot = { n: L.length, avg: (function () { var v = L.filter(function (s) { return s.overall !== null; }); return v.length ? Math.round(v.reduce(function (a, s) { return a + s.overall; }, 0) / v.length * 10) / 10 : null; })(),
+      distOn: repPct(sum(function (x) { return x.u.onTime; }), sh), att: repPct(sum(function (x) { return x.u.att; }), sh), vis: repPct(sum(function (x) { return x.u.vDone; }), sum(function (x) { return x.u.vTarget; })),
+      zero: sum(function (x) { return x.zero; }), self: repPct(L.reduce(function (a, s) { return a + ((s.car && s.car.self) || 0); }, 0), L.reduce(function (a, s) { return a + ((s.car && s.car.closed) || 0); }, 0)) };
+    var pc = function (v) { return v === null ? '—' : v + '%'; };
+    var p1 = repHead(t('rt_sup'), t('rts_sub'), D.from, D.to, D.generated);
+    p1 += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rts_sum') + '</h2></div><div class="kpis rx6">' +
+      repTile(t('rts_k_n'), fmtN(tot.n), '', '<span class="rxd t-muted">' + tf('rts_k_shifts', { n: sh }) + '</span>') + repTile(t('rts_k_avg'), tot.avg === null ? '—' : tot.avg, tot.avg !== null && tot.avg < 75 ? 'warn' : '') +
+      repTile(t('rts_k_dist'), pc(tot.distOn), tot.distOn !== null && tot.distOn < 80 ? 'warn' : '') + repTile(t('rts_k_att'), pc(tot.att), tot.att !== null && tot.att < 90 ? 'warn' : '') +
+      repTile(t('rts_k_vis'), pc(tot.vis), tot.vis !== null && tot.vis < 70 ? 'warn' : '') + repTile(t('rts_k_zero'), fmtN(tot.zero), tot.zero ? 'bad' : '') + '</div></section>';
+    // الترتيب
+    p1 += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rts_rank') + ' <small>' + t('rts_rank_s') + '</small></h2></div><div class="rbars">' + (L.length ? L.map(function (s) {
+      var v = s.overall === null ? 0 : s.overall;
+      return '<div class="rbar"><span>' + esc(repSupName(s)) + '</span><div class="hbar"><div style="width:' + Math.max(2, v) + '%;background:' + toneColor({ A: 'ok', B: 'accent', C: 'warn', D: 'bad' }[s.band] || 'muted') + '"></div></div>' + repBand(s) + '</div>';
+    }).join('') : '<div class="empty">' + t('no_data') + '</div>') + '</div></section>';
+    // المصفوفة
+    var cell = function (v, sub) { return '<td><b class="num t-' + repTone(v) + '">' + pc(v) + '</b>' + (sub ? '<div class="muted num" style="font-size:11px">' + sub + '</div>' : '') + '</td>'; };
+    p1 += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + t('rts_matrix') + '</h2></div><div class="tblwrap"><table class="tbl rxt rts-m"><thead><tr><th>' + t('rts_c_sup') + '</th><th>' + t('rts_c_sh') + '</th><th>' + t('rts_c_dist') + '</th><th>' + t('rts_c_att') + '</th><th>' + t('rts_c_vis') + '</th><th>' + t('rts_c_team') + '</th><th>' + t('rts_c_own') + '</th><th>' + t('rts_c_car') + '</th><th>' + t('rts_c_pres') + '</th><th>' + t('rts_c_score') + '</th></tr></thead><tbody>' +
+      (L.length ? L.map(function (s, i) {
+        var x = rows[i], r = x.r, c = s.car || {};
+        return '<tr><td><b>' + esc(repSupName(s)) + '</b><div class="muted" style="font-size:11px">' + esc(repSupRole(s)) + '</div></td>' +
+          '<td class="num">' + x.u.shifts + '<div class="muted" style="font-size:11px">TL ' + x.u.tl + ' · ' + t('rts_sb_s') + ' ' + x.u.sb + '</div></td>' +
+          cell(x.distOn, x.u.onTime + '✓ · ' + x.late + ' ' + t('rts_late_s') + ' · ' + x.miss + ' ✗') + cell(x.att, repFr(x.u.att, x.u.shifts)) +
+          (x.vis === null ? '<td class="muted">—</td>' : cell(x.vis, repFr(x.u.vDone, x.u.vTarget))) + cell(x.team, x.zero ? tf('rts_zero_s', { n: x.zero }) : '') +
+          '<td class="num" style="font-size:12px">' + t('rts_ins_s') + ' ' + ((r.enf || 0) + (r.stn || 0)) + '<br>' + t('rts_vio_s') + ' ' + (r.vio || 0) + ' · CDC ' + (r.cdc || 0) + '</td>' +
+          '<td class="num" style="font-size:12px">' + (c.n ? c.n + ' ' + t('rts_cust_s') + '<br>' + t('rts_self_s') + ' ' + repFr(c.self, c.closed, '/') + (c.open ? ' · ' + c.open + ' ' + t('rts_open_s') : '') : '<span class="muted">—</span>') + '</td>' +
+          '<td class="num" style="font-size:12px">' + (r.absent ? '<span class="t-bad b">' + t('ak_abs') + ' ' + r.absent + '</span><br>' : '') + (r.late ? t('ak_late') + ' ' + r.late : (r.absent ? '' : '<span class="t-ok">✓</span>')) + (r.sick ? '<br>' + t('ak_sick') + ' ' + r.sick : '') + '</td>' +
+          '<td>' + repBand(s) + '</td></tr>';
+      }).join('') : '<tr><td colspan="10" class="empty">' + t('no_data') + '</td></tr>') + '</tbody></table></div></section>';
+    // بطاقات المشرفين (صفحات)
+    var W = D.weights || {};
+    var cards = L.map(function (s, i) {
+      var x = rows[i], r = x.r, c = s.car || {}, sc = s.scores || {};
+      var crit = [['distatt', x.distOn, 'rts_r_dist'], ['att0', x.att, 'rts_r_att'], ['visit', x.vis, 'rts_r_vis'], ['teamins', x.team, 'rts_r_team']];
+      var rings = crit.filter(function (q) { return !(q[0] === 'visit' && x.vis === null); }).map(function (q) {
+        var tn = repTone(q[1]);
+        return '<div class="ringbox">' + ring(q[1], toneColor(tn), '<b class="num t-' + tn + '" style="font-size:15px">' + pc(q[1]) + '</b>', 70) + '<span class="s">' + t(q[2]) + '</span></div>';
+      }).join('');
+      var named = { distatt: t('rts_r_dist'), att0: t('rts_r_att'), visit: t('rts_r_vis'), teamins: t('rts_r_team'), att: t('rts_r_pres'), punc: t('rts_r_punc'), rate: t('rts_r_rate') };
+      var vals = crit.map(function (q) { return [q[0], q[1]]; }).concat([['att', sc.att], ['punc', sc.punc], ['rate', sc.rate]]).filter(function (q) { return q[1] !== null && q[1] !== undefined; });
+      var weak = vals.filter(function (q) { return q[1] < 80; }).sort(function (a, b) { return a[1] - b[1]; }).map(function (q) { return named[q[0]] + ' ' + Math.round(q[1]) + '%'; });
+      var good = vals.filter(function (q) { return q[1] >= 95; }).map(function (q) { return named[q[0]]; });
+      var f = function (l, v) { return '<div><span class="muted">' + l + '</span><b>' + v + '</b></div>'; };
+      return '<section class="card rts-card"><div class="rts-h"><div><b>' + esc(repSupName(s)) + '</b> <span class="muted num">' + esc(s.id) + '</span><small>' + esc(repSupRole(s)) + (s.task ? ' · ' + esc(tr(s.task)) : '') + '</small></div>' + repBand(s) + '</div>' +
+        '<div class="rts-rings">' + rings + '</div><div class="rts-facts">' +
+        f(t('rts_f_sh'), x.u.shifts + ' <small class="muted">(TL ' + x.u.tl + ' · ' + t('rts_sb_s') + ' ' + x.u.sb + ')</small>') +
+        f(t('rts_f_dist'), x.u.onTime + ' ' + t('rts_before') + ' · ' + x.late + ' ' + t('rts_late_s') + ' · ' + x.miss + ' ' + t('rts_none_s')) +
+        f(t('rts_f_att'), repFr(x.u.att, x.u.shifts)) +
+        (x.vis === null ? '' : f(t('rts_f_vis'), x.u.brk + ' ' + t('rts_brk') + ' + ' + x.u.chk + ' ' + t('rts_chk') + ' · ' + t('rts_of') + ' ' + x.u.vTarget)) +
+        f(t('rts_f_team'), x.zero ? '<span class="t-bad">' + tf('rts_zero_s', { n: x.zero }) + '</span>' : '<span class="t-ok">✓</span>') +
+        f(t('rts_f_own'), t('rts_ins_s') + ' ' + ((r.enf || 0) + (r.stn || 0)) + ' · ' + t('rts_vio_s') + ' ' + (r.vio || 0) + (r.fines ? ' <small class="muted">(' + fmtN(r.fines) + ' ' + t('sar') + ')</small>' : '')) +
+        f('CDC', (r.cdc || 0) + (r.arrAvg !== null && r.arrAvg !== undefined && r.arrN ? ' <small class="muted">· ' + tf('rts_arr', { n: r.arrAvg }) + '</small>' : '')) +
+        f(t('rts_f_car'), c.n ? c.n + ' ' + t('rts_cust_s') + ' · ' + t('rts_self_s') + ' ' + repFr(c.self, c.closed, '/') + (c.km ? ' · <span class="ltr">' + fmtN(c.km) + ' km</span>' : '') : '—') +
+        f(t('rts_f_pres'), t('ak_abs') + ' ' + (r.absent || 0) + ' · ' + t('ak_late') + ' ' + (r.late || 0) + (r.sick ? ' · ' + t('ak_sick') + ' ' + r.sick : '') + (r.leave ? ' · ' + t('ak_lv') + ' ' + r.leave : '')) +
+        f(t('rts_f_notes'), String(r.notesN || 0)) + '</div>' +
+        (weak.length ? '<div class="rts-note b-warn"><b>' + t('rts_weak') + '</b> ' + esc(weak.join('، ')) + '</div>' : '') +
+        (good.length ? '<div class="rts-note b-ok"><b>' + t('rts_good') + '</b> ' + esc(good.join('، ')) + '</div>' : '') +
+        (x.u.zero && x.u.zero.length ? '<div class="rts-zero"><span class="muted">' + t('rts_zero_l') + '</span>' + x.u.zero.map(function (z) { return '<span class="tag b-bad ltr">' + esc(z) + '</span>'; }).join('') + '</div>' : '') +
+        '</section>';
+    });
+    var cardPages = repChunks(cards, 4).filter(function (c) { return c.length; }).map(function (ch, i) { return (i === 0 ? '<div class="rta-h"><h2>' + t('rts_cards') + '</h2><span class="muted">' + t('rts_cards_s') + '</span></div>' : '') + '<div class="rts-grid">' + ch.join('') + '</div>'; });
+    var wTxt = Object.keys(W).filter(function (k) { return W[k]; }).map(function (k) { return t('kw_' + k) + ' ' + W[k] + '%'; }).join(' · ');
+    var all = [p1].concat(cardPages), N = all.length;
+    return all.map(function (h, i) { return (i ? repHead(t('rt_sup'), t('rts_sub'), D.from, D.to, D.generated) : '') + h + repFoot(t('rts_foot') + (wTxt ? ' · ' + wTxt : ''), D, i + 1, N); });
+  }
+  function repSupCaption(D) {
+    var L = D.sups || [], en = st.lang === 'en';
+    return '📊 MBCO · ' + t('rt_sup') + '\n📅 ' + D.from + ' → ' + D.to + '\n' + L.slice(0, 12).map(function (s, i) { return (i + 1) + '. ' + repSupName(s) + ' – ' + (s.overall === null ? '—' : s.overall + ' (' + s.band + ')'); }).join('\n') +
+      '\n👤 ' + (en ? '' : 'أرسله: ') + (st.user ? st.user.name : '');
   }
 
   /* ---------------- صفحات الأقسام ---------------- */

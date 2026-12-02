@@ -558,6 +558,43 @@ window.MBCO_DEMO = (function () {
     KPN.push({ id: 'NT-3', created: d(4) + ' 11:00', d: d(4), emp: '10171', name: 'سليمان الحازمي', kind: 'praise', cat: 'أداء مميز', text: 'ضبط 6 حالات تزوير تذاكر في وردية واحدة', by: '10657', byName: 'أشرف اللقماني', src: 'portal', status: 'معتمدة', decBy: 'ماجد الهاشمي', decNote: '' });
     KPN.push({ id: 'NT-4', created: d(6) + ' 08:20', d: d(6), emp: '10664', name: 'نواف فلمبان', kind: 'minor', cat: 'تأخر عن الموقع', text: '', by: '10090', byName: 'سامي الهوساوي', src: 'bot', status: 'مرفوضة', decBy: 'ماجد الهاشمي', decNote: 'التأخير بسبب تغيير التوزيع' });
   }
+  /* v2.9: تقارير الفترات */
+  function repAttDemo(from, to) {
+    var A = atlDemo(from, to), sched = {};
+    var n = Math.max(1, Math.round((new Date(A.to) - new Date(A.from)) / 864e5) + 1);
+    Object.keys(A.emps).forEach(function (id, k) { sched[id] = Math.round(n * (0.7 + (k % 3) * 0.04)); });
+    var sick = /مرضية/;
+    return { from: A.from, to: A.to, today: A.today, generated: opDay() + ' ' + new Date().toTimeString().slice(0, 5), emps: A.emps, sched: sched,
+      rows: A.rows.filter(function (r) { return r[1] >= A.from && r[1] <= A.to; }).sort(function (a, b) { return a[1] < b[1] ? -1 : 1; })
+        .map(function (r) { return [r[1], r[2], r[3], r[4], r[5], r[6], r[8], r[10], r[9], sick.test(r[5]) ? 1 : 0]; }) };
+  }
+  function repSupDemo(from, to) {
+    var T = opDay(); to = to || T; from = from || to.slice(0, 8) + '01';
+    var days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 864e5) + 1);
+    var L = [['10093', 'أنور اللحياني', 'Anwar M. Allahyani', 'STN', 'TL', '1', 'Team A Responsible', 0.92], ['12162', 'بديع ساعاتي', 'Badia A. Saati', 'STN', 'STANDBY', '1', 'Standby Team A Responsible', 0.7],
+      ['10546', 'صقر المجنوني', 'Saqer A. Almajnuni', 'STN', 'TL', '2', 'Team B Responsible', 0.81], ['10131', 'مخلد العتيبي', 'Mukhlid M. Alotaibi', 'STN', 'TL', '3', 'Team C Responsible', 0.6],
+      ['10090', 'سامي الهوساوي', 'Sami A. Alhawsawi', 'ENF', 'TL', '1', 'Team D1 Responsible', 0.95], ['10171', 'سليمان الحازمي', 'Sulaiman A. Alhazmi', 'ENF', 'TL', '2', 'Team D2 Responsible', 0.78],
+      ['12272', 'سعدي المالكي', 'Sadi S. Almalki', 'ENF', 'STANDBY', '2', 'Backup Team D2 Responsible', 0.66]];
+    var r1 = function (v) { return Math.round(v * 10) / 10; };
+    var sups = L.map(function (x, k) {
+      var q = x[7], stn = x[3] === 'STN', sb = x[4] !== 'TL';
+      var sh = Math.max(1, Math.round(days * (sb ? 0.18 : 0.62))), ot = Math.round(sh * q), ds = Math.min(sh, ot + Math.round(sh * (1 - q) * 0.6)), at = Math.round(sh * (0.8 + q * 0.2));
+      var vT = stn ? sh * 6 : 0, vD = stn ? Math.round(vT * (q - 0.15)) : 0, tN = sh, z = Math.round(sh * (1 - q) * 0.35);
+      var zero = []; for (var i = 0; i < Math.min(z, 6); i++) zero.push(add(to, -2 - i * 3) + ' · ' + x[3] + ' ' + x[5]);
+      var pres = Math.max(3, Math.round(days * 0.7) - (k % 3)), abs = k % 3 === 2 ? 2 : k % 2, late = Math.round((1 - q) * 6);
+      var sc = { att: r1(pres / (pres + abs) * 100), punc: r1(Math.max(0, pres - late) / pres * 100), visit: stn ? r1(vD / vT * 100) : null, distatt: r1((ot + (ds - ot) * 0.5 + at) / (sh * 2) * 100), teamins: r1((tN - z) / tN * 100), rate: r1(60 + q * 40) };
+      var W = { att: 15, punc: 10, visit: 30, distatt: 15, teamins: 10, rate: 20 }, sw = 0, sv = 0;
+      Object.keys(W).forEach(function (k2) { if (sc[k2] !== null) { sw += W[k2]; sv += W[k2] * sc[k2]; } });
+      var ov = r1(sv / sw);
+      var cn = stn ? 0 : Math.round(days * 0.4 * q), cl = Math.max(0, cn - (k === 5 ? 1 : 0));
+      return { id: x[0], name: x[1], name_en: x[2], base: x[3], level: x[4], shift: x[5], task: x[6], overall: ov, band: ov >= 90 ? 'A' : ov >= 80 ? 'B' : ov >= 70 ? 'C' : 'D', scores: sc,
+        raw: { present: pres, absent: abs, late: late, sick: k === 3 ? 1 : 0, leave: k === 1 ? 2 : 0, enf: stn ? 0 : Math.round(days * 6 * q), stn: stn ? Math.round(days * 4 * q) : 0, vio: stn ? 0 : Math.round(days * q), fines: stn ? 0 : Math.round(days * q) * 140,
+          cdc: stn ? 0 : Math.round(days * 0.8), arrN: stn ? 0 : Math.round(days * 0.8), arrAvg: stn ? null : Math.round(12 + (1 - q) * 20), notesN: k % 4 === 3 ? 1 : 0,
+          sup: { shifts: sh, tl: sb ? 0 : sh, sb: sb ? sh : 0, vShifts: stn ? sh : 0, brk: Math.round(vD / 2), chk: vD - Math.round(vD / 2), vDone: vD, vTarget: vT, dist: ds, onTime: ot, att: at, tN: tN, tOk: tN - z, zero: zero } },
+        car: { n: cn + (stn ? Math.round(days * 0.3) : 0), closed: cl + (stn ? Math.round(days * 0.3) : 0), self: Math.round((cl + (stn ? Math.round(days * 0.3) : 0)) * q), open: k === 5 ? 1 : 0, km: (cn + 3) * 41 } };
+    }).sort(function (a, b) { return b.overall - a.overall; });
+    return { from: from, to: to, today: T, generated: T + ' ' + new Date().toTimeString().slice(0, 5), sups: sups, weights: { att: 15, punc: 10, visit: 30, distatt: 15, teamins: 10, rate: 20 }, cfg: { brk: 3, chk: 3, late: 0.5 }, bands: [90, 80, 70], dict: {} };
+  }
   var KPR = {};
   function kpDemoPeople() { var r = kpiDemo().rank; return r.map(function (x) { return { id: x.id, name: x.name, name_en: x.name_en, group: x.team, base: x.base }; }); }
   function kpiNotesDemo() {
@@ -585,6 +622,8 @@ window.MBCO_DEMO = (function () {
         case 'me': return ok({ user: USER, sections: SECTIONS });
         case 'home': return ok({ data: home(p.date, Number(p.heatDays) === 30 ? 30 : 7) });
         case 'reportX': return ok({ data: reportX(p.date) });
+        case 'repAtt': return ok({ data: repAttDemo(p.from, p.to) });
+        case 'repSup': return ok({ data: repSupDemo(p.from, p.to) });
         case 'section': return ok({ data: section(p.key, p.from, p.to) });
         case 'changePin': return p.old === '1234' ? ok({ token: 'demo' }) : fail('badpin');
         case 'users': return ok({ users: [{ emp_id: '10190', name: 'ماجد', team: 'ADM', role: 'Admin', access: 'نعم', last_login: opDay() + ' 13:40' }, { emp_id: '10090', name: 'سامي الهوساوي', team: 'ENF', role: 'Supervisor', access: 'نعم', last_login: '' }, { emp_id: '10001', name: 'موظف تجريبي 1', team: 'ENF', role: 'Officer', access: 'لا', last_login: '' }] });
