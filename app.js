@@ -84,9 +84,13 @@
   function api(action, payload) {
     payload = Object.assign({ action: action, token: st.token }, payload || {});
     if (DEMO) return window.MBCO_DEMO.handle(payload);
-    return fetch(CFG.HUB_URL, { method: 'POST', body: JSON.stringify(payload), redirect: 'follow' })
+    // v2.10.1: مهلة للطلب — بدونها لو علّق الاتصال (شبكة ضعيفة بالميدان) تبقى الصفحة تحمّل للأبد
+    var ctl = window.AbortController ? new AbortController() : null;
+    var ms = action === 'sendReport' ? 180000 : 90000;
+    var tm = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    return fetch(CFG.HUB_URL, { method: 'POST', body: JSON.stringify(payload), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.json(); })
-      .catch(function () { throw new Error('net'); })
+      .then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'timeout' : 'net'); })
       .then(function (j) {
         if (!j.ok) {
           if (j.error === 'auth') { logout(true); }
@@ -1492,7 +1496,7 @@
     var D = st.rst.d, R = st.rst, LV = D.LV, open = [LV.PENDING_SUP, LV.PENDING_ADMIN, LV.SUP_APPROVED], q = (R.q || '').toLowerCase();
     var rows = D.leaves.filter(function (r) { return rTeamOk(r.team) && (R.lvf === 'all' || (R.lvf === 'open' ? open.indexOf(r.request_status) >= 0 : r.request_status === R.lvf)) && (!q || (r.emp_name + ' ' + rName(r.emp_id) + ' ' + r.emp_id + ' ' + r.case_id).toLowerCase().indexOf(q) >= 0); });
     var opts = [['open', rt('open')], [LV.PENDING_SUP], [LV.PENDING_ADMIN], [LV.SUP_APPROVED], [LV.FINAL], [LV.SUP_REJECTED], [LV.ADMIN_REJECTED], ['all', rt('all')]];
-    var h = '<div class="toolbar"><select class="input" id="rLvf">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (R.lvf === o[0] ? ' selected' : '') + '>' + esc(o[1] || tr(o[0])) + '</option>'; }).join('') + '</select>' +
+    var h = '<div class="toolbar"><select class="input" id="rLvf" aria-label="' + esc(t('flt_status')) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (R.lvf === o[0] ? ' selected' : '') + '>' + esc(o[1] || tr(o[0])) + '</option>'; }).join('') + '</select>' +
       '<input class="input" type="search" id="rQ" placeholder="' + esc(rt('search')) + '" value="' + esc(R.q || '') + '"><span class="muted"><span class="num">' + rows.length + '</span> ' + rt('req_n') + '</span></div>';
     h += '<div class="tblwrap rtbl"><table class="tbl twrap"><thead><tr><th>' + rt('req_id') + '</th><th>' + rt('emp') + '</th><th>' + rt('type') + '</th><th>' + rt('period') + '</th><th>' + rt('days_n') + '</th><th>' + rt('file') + '</th><th>' + rt('approver') + '</th><th>' + rt('status') + '</th><th>' + rt('notes') + '</th><th>' + rt('action') + '</th></tr></thead><tbody>';
     h += rows.map(function (r) {
@@ -1514,7 +1518,7 @@
     var D = st.rst.d, R = st.rst, RQ = D.REQ, open = [RQ.NEW, RQ.WIP];
     var rows = D.reqs.filter(function (r) { return rTeamOk(r.team) && (R.rqf === 'all' || (R.rqf === 'open' ? open.indexOf(r.request_status) >= 0 : r.request_status === R.rqf)); });
     var opts = [['open', rt('open')], [RQ.NEW], [RQ.WIP], [RQ.DONE], [RQ.REJECTED], ['all', rt('all')]];
-    var h = '<div class="toolbar"><select class="input" id="rRqf">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (R.rqf === o[0] ? ' selected' : '') + '>' + esc(o[1] || tr(o[0])) + '</option>'; }).join('') + '</select><span class="muted"><span class="num">' + rows.length + '</span> ' + rt('req_n') + '</span></div>';
+    var h = '<div class="toolbar"><select class="input" id="rRqf" aria-label="' + esc(t('flt_status')) + '">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (R.rqf === o[0] ? ' selected' : '') + '>' + esc(o[1] || tr(o[0])) + '</option>'; }).join('') + '</select><span class="muted"><span class="num">' + rows.length + '</span> ' + rt('req_n') + '</span></div>';
     h += '<div class="tblwrap rtbl"><table class="tbl twrap"><thead><tr><th>' + rt('req_id') + '</th><th>' + rt('emp') + '</th><th>' + rt('type') + '</th><th>' + rt('details') + '</th><th>' + rt('file') + '</th><th>' + rt('status') + '</th><th>' + rt('admin_note') + '</th><th>' + rt('action') + '</th></tr></thead><tbody>';
     h += rows.map(function (r) {
       var act = '';
@@ -2145,7 +2149,7 @@
     if (!A.emps.length) return (b.innerHTML = h + '<div class="card muted">' + dt('none') + '</div>');
     h += '<section class="card"><div class="chead"><span class="bar4"></span><h2>' + dt('places') + '</h2></div><div class="pbars">' +
       A.places.map(function (p) { return '<div class="rbar"><span class="lb">' + chip(p.p) + '</span><span class="tr"><i style="width:' + Math.round(p.n / mx * 100) + '%;background:var(--accent)"></i></span><b class="num">' + p.n + '</b></div>'; }).join('') + '</div></section>';
-    h += '<div class="toolbar"><select class="input" id="dState"><option value="">' + dt('all_states') + '</option><option value="fixed"' + (D.state === 'fixed' ? ' selected' : '') + '>⚠️ ' + dt('fixed') + '</option><option value="rotating"' + (D.state === 'rotating' ? ' selected' : '') + '>🔄 ' + dt('rotating') + '</option><option value="few"' + (D.state === 'few' ? ' selected' : '') + '>' + dt('few') + '</option></select>' +
+    h += '<div class="toolbar"><select class="input" id="dState" aria-label="' + esc(t('flt_status')) + '"><option value="">' + dt('all_states') + '</option><option value="fixed"' + (D.state === 'fixed' ? ' selected' : '') + '>⚠️ ' + dt('fixed') + '</option><option value="rotating"' + (D.state === 'rotating' ? ' selected' : '') + '>🔄 ' + dt('rotating') + '</option><option value="few"' + (D.state === 'few' ? ' selected' : '') + '>' + dt('few') + '</option></select>' +
       '<input class="input" type="search" id="dQ" placeholder="' + esc(rt('search')) + '" value="' + esc(D.q) + '"><span class="muted"><span class="num">' + emps.length + '</span> / ' + A.emps.filter(tm).length + '</span></div>';
     h += '<div class="tblwrap rtbl"><table class="tbl twrap"><thead><tr><th>' + dt('emp') + '</th><th>' + dt('shifts') + '</th><th>' + dt('locs') + '</th><th>' + dt('top') + '</th><th>' + dt('last') + '</th><th>' + dt('state') + '</th></tr></thead><tbody>' +
       (emps.map(function (e) {
