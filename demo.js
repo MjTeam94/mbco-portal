@@ -2,15 +2,32 @@
 window.MBCO_DEMO = (function () {
   var SECTIONS = [
     ['home', 'الرئيسية', 'Home', ''], ['cdc', 'بلاغات العمليات', 'Operations cases', 'ops'], ['ins', 'الفحص والمخالفات', 'Inspections & violations', 'ops'],
-    ['car', 'إدارة الأسطول', 'Carlog', 'ops'], ['roster', 'جدول الشفتات', 'Roster', 'staff'], ['dist', 'توزيع الموظفين', 'Staff distribution', 'staff'], ['att', 'الحضور والغياب', 'Attendance', 'staff'],
+    ['car', 'إدارة الأسطول', 'Carlog', 'ops'], ['drvc', 'شكاوى ومقترحات السائقين', 'Driver complaints & suggestions', 'ops'], ['roster', 'جدول الشفتات', 'Roster', 'staff'], ['dist', 'توزيع الموظفين', 'Staff distribution', 'staff'], ['att', 'الحضور والغياب', 'Attendance', 'staff'],
     ['leaves', 'الإجازات', 'Leaves', 'staff'], ['requests', 'الطلبات الإدارية', 'Admin requests', 'staff'], ['people', 'أداء الموظفين', 'Staff performance', 'analysis'],
     ['reports', 'التقرير اليومي', 'Daily report', 'analysis'], ['settings', 'الإعدادات والمستخدمين', 'Settings & users', 'system']
   ].map(function (s) { return { key: s[0], ar: s[1], en: s[2], group: s[3] }; });
   var USER = { emp_id: '10190', name: 'ماجد', role: 'Admin', team: 'ADM', team_name: 'الإدارة' };
+  var DUSER = { emp_id: '11626', name: 'هتان سندي', role: 'Drivers', team: '', team_name: '' }, DRV_ONLY = false;
+  var DSECTIONS = [{ key: 'drvrep', ar: 'تقرير إدارة السائقين', en: 'Drivers report', group: 'analysis' }, { key: 'settings', ar: 'الإعدادات والمستخدمين', en: 'Settings & users', group: 'system' }];
   function opDay() { return new Date(Date.now() + 3 * 3600e3 - 7 * 3600e3).toISOString().slice(0, 10); }
   function add(d, n) { var p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10); }
   function ok(x) { return new Promise(function (res) { setTimeout(function () { res(Object.assign({ ok: true }, x)); }, 250); }); }
   function fail(e) { return new Promise(function (res, rej) { setTimeout(function () { rej(new Error(e)); }, 250); }); }
+
+  var DRV = null;
+  function drvDemo() {
+    if (DRV) return DRV;
+    var D = opDay(), y = add(D, -1), y2 = add(D, -2);
+    DRV = { users: [{ emp_id: '11626', name: 'هتان سندي', active: true, linked: true, tg_name: 'Hattan @hattan', linked_at: y2 + ' 09:12' }],
+      cases: [
+        { id: 'DS-0002', kind: 'S', status: 'new', created: D + ' 10:20', by_emp: '11626', by_name: 'هتان سندي', driver: '11512', date: '', time: '', st_type: 'وسطية', station: 'الأحوال المدنية (100)', inspector: '', category: 'منع الصعود بدون تذاكر', when_txt: '10:00 الصباح', desc: 'طلاب كثير يركبون من المحطة الساعة 10 بدون تذاكر ويأخرون حركة الحافلات. نقترح تواجد مفتش تذاكر وقت الذروة.', photo: false, updated: D + ' 10:20', updated_by: '', reply: '', history: [{ at: D + ' 10:20', by: 'هتان سندي', status: 'new', note: '' }] },
+        { id: 'DC-0003', kind: 'C', status: 'wip', created: y + ' 16:05', by_emp: '11626', by_name: 'هتان سندي', driver: '12364', date: y, time: '14:30', st_type: 'رئيسية', station: 'المروة', inspector: 'غير معروف', category: '', when_txt: '', desc: 'المفتش رفع صوته على السائق أمام الركاب ورفض يسمع توضيحه عن الراكب.', photo: true, updated: y + ' 18:40', updated_by: 'ماجد', reply: 'نراجع كاميرات المحطة', history: [{ at: y + ' 16:05', by: 'هتان سندي', status: 'new', note: '' }, { at: y + ' 18:40', by: 'ماجد', status: 'wip', note: 'نراجع كاميرات المحطة' }] },
+        { id: 'DC-0002', kind: 'C', status: 'done', created: y2 + ' 11:00', by_emp: '11626', by_name: 'هتان سندي', driver: '11274', date: y2, time: '09:15', st_type: 'وسطية', station: 'الزاهر (103)', inspector: '12010', category: '', when_txt: '', desc: 'المفتش أوقف الحافلة 15 دقيقة بدون سبب واضح.', photo: false, updated: y + ' 12:10', updated_by: 'ماجد', reply: 'تم التحقيق مع المفتش وتنبيهه كتابياً', history: [{ at: y2 + ' 11:00', by: 'هتان سندي', status: 'new', note: '' }, { at: y2 + ' 13:00', by: 'ماجد', status: 'wip', note: '' }, { at: y + ' 12:10', by: 'ماجد', status: 'done', note: 'تم التحقيق مع المفتش وتنبيهه كتابياً' }] },
+        { id: 'DC-0001', kind: 'C', status: 'invalid', created: add(D, -5) + ' 20:30', by_emp: '11626', by_name: 'هتان سندي', driver: '10485', date: add(D, -5), time: '19:50', st_type: 'رئيسية', station: 'التنعيم', inspector: '', category: '', when_txt: '', desc: 'السائق يقول المفتش حرر مخالفة غلط على الراكب.', photo: false, updated: add(D, -4) + ' 09:00', updated_by: 'ماجد', reply: 'المخالفة صحيحة حسب التسجيل', history: [{ at: add(D, -5) + ' 20:30', by: 'هتان سندي', status: 'new', note: '' }, { at: add(D, -4) + ' 09:00', by: 'ماجد', status: 'invalid', note: 'المخالفة صحيحة حسب التسجيل' }] },
+        { id: 'DS-0001', kind: 'S', status: 'done', created: add(D, -6) + ' 08:00', by_emp: '11626', by_name: 'هتان سندي', driver: '11837', date: '', time: '', st_type: 'رئيسية', station: 'قطار الحرمين', inspector: '', category: 'تحرير مخالفات', when_txt: '7–9 م', desc: 'ركاب كثير يرفضون الدفع بعد وصول القطار.', photo: false, updated: add(D, -3) + ' 10:00', updated_by: 'ماجد', reply: 'أضفنا مفتش في الفترة المسائية', history: [{ at: add(D, -6) + ' 08:00', by: 'هتان سندي', status: 'new', note: '' }, { at: add(D, -3) + ' 10:00', by: 'ماجد', status: 'done', note: 'أضفنا مفتش في الفترة المسائية' }] }
+      ] };
+    return DRV;
+  }
 
   function home(date, heatDays) {
     var D = date || opDay();
@@ -616,7 +633,14 @@ window.MBCO_DEMO = (function () {
   return {
     cdc: function (b) { return CDCX(b); },
     handle: function (p) {
-      if (p.action === 'login') return p.emp_id === '10190' && p.pin === '1234' ? ok({ token: 'demo', user: USER, mustChange: false, sections: SECTIONS }) : fail('badpin');
+      if (p.action === 'login' && p.emp_id === '11626' && p.pin === '1234') { DRV_ONLY = true; return ok({ token: 'demo', user: DUSER, mustChange: false, sections: DSECTIONS }); }   // v2.11: دور Drivers
+      if (p.action === 'login') { DRV_ONLY = false; return p.emp_id === '10190' && p.pin === '1234' ? ok({ token: 'demo', user: USER, mustChange: false, sections: SECTIONS }) : fail('badpin'); }
+      if (DRV_ONLY) {
+        if (p.action === 'me') return ok({ user: DUSER, sections: DSECTIONS });
+        if (p.action === 'reportX') { var fx = reportX(p.date), s0 = fx.sum; return ok({ data: { date: fx.date, generated: fx.generated, repeatMin: fx.repeatMin, driversOnly: true, sum: { unreach: { n: s0.unreach.n }, uniform: { n: s0.uniform.n }, repeaters: s0.repeaters }, cdcq: { phoneIssues: fx.cdcq.phoneIssues }, drivers: fx.drivers, driversTotal: fx.driversTotal, systems: fx.systems } }); }
+        if (p.action === 'changePin') return p.old === '1234' ? ok({ token: 'demo' }) : fail('badpin');
+        return fail('forbidden');
+      }
       if (!p.token) return fail('auth');
       switch (p.action) {
         case 'me': return ok({ user: USER, sections: SECTIONS });
@@ -651,6 +675,11 @@ window.MBCO_DEMO = (function () {
         case 'rosterSave': return ok(rosDemoSave(p));
         case 'empUpdate': { var RD = rosDemoInit(); (p.upd || []).forEach(function (o) { var e = RD.emps.filter(function (x) { return x.id === o.id; })[0]; if (e) { if (o.team) e.team = o.team; if ('role' in o) e.role = o.role; if ('task' in o) e.task = o.task; if ('lead_level' in o) e.lead = o.lead_level; if ('lead_shift' in o) e.lshift = o.lead_shift; } }); return ok({ cells: (p.upd || []).length, grid: true, missing: [] }); }
         case 'rosterUndo': { var D0 = rosDemoInit(); if (D0.backup) { D0.codes = JSON.parse(D0.backup); D0.backup = null; } return ok({}); }
+        case 'drvList': return ok({ cases: JSON.parse(JSON.stringify(drvDemo().cases)), canAct: true, bot: true, group: true });
+        case 'drvAct': { var dc = drvDemo().cases.filter(function (x) { return x.id === p.id; })[0]; if (!dc) return fail('غير موجود'); if (p.status !== 'wip' && String(p.note || '').trim().length < 3) return fail('اكتب تفاصيل الإجراء قبل الإغلاق'); var at = opDay() + ' ' + new Date().toTimeString().slice(0, 5); dc.status = p.status; dc.reply = p.note || ''; dc.updated = at; dc.updated_by = USER.name; dc.history.push({ at: at, by: USER.name, status: p.status, note: p.note || '' }); return ok({ sent: { user: true, group: true }, at: at }); }
+        case 'drvPhoto': return ok({ mime: 'image/svg+xml', b64: btoa('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#E9DDF0"/><text x="160" y="105" font-size="22" text-anchor="middle" fill="#7B1E8F">photo</text></svg>') });
+        case 'drvUsers': return ok({ users: drvDemo().users });
+        case 'drvUserSave': { var DU = drvDemo().users, du = DU.filter(function (x) { return x.emp_id === String(p.emp_id); })[0]; if (!du) DU.push({ emp_id: String(p.emp_id), name: p.name || '', active: true, linked: false }); else { if (p.active !== undefined) du.active = !!p.active; if (p.unlink) { du.linked = false; du.tg_name = ''; } if (p.remove) { du.active = false; du.linked = false; } } return ok({ users: DU }); }
         case 'sendReport': window.__sentReport = { filename: p.filename, size: (p.pdf || '').length, caption: p.caption }; return ok({});
         default: return fail('unknown');
       }

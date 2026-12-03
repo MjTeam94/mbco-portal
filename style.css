@@ -682,3 +682,15 @@ td.nowrap{white-space:nowrap}
   .rts-facts{grid-template-columns:minmax(0,1fr)}
   .rts-rings{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* v2.11: شكاوى ومقترحات السائقين */
+.tbl td.dvdesc{min-width:220px;max-width:420px;white-space:normal}
+.tbl tr.sel td{background:var(--tint)}
+.dvcard{border-color:var(--accent)}
+.dvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.dvtext{white-space:pre-wrap;line-height:1.8;font-size:14px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:4px 0 8px}
+.dvtl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;border-inline-start:2px solid var(--line);padding-inline-start:12px}
+.dvact{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:12px}
+.dvact .seg{flex-wrap:wrap;border-radius:12px}
+.dvact textarea{min-width:0;width:100%;font:inherit}
+@media (max-width:760px){.dvgrid{grid-template-columns:1fr}}
+.tbl.twrap td.ltr{white-space:nowrap}

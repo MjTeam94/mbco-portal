@@ -156,7 +156,8 @@
     download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
     upload: 'M12 16V5M7 10l5-5 5 5M5 20h14',
     external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
-    send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z'
+    send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+    drvc: 'M4 5h16v11H9l-5 4zM12 8v3M12 13.5h.01'
   };
   function icon(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>'; }
 
@@ -171,11 +172,15 @@
     clearInterval(st.timer);
     if (!st.token) return renderLogin();
     if (st.mustChange) return renderChangePin(true);
-    renderShell();
     var r = route();
-    if (!st.sections.some(function (s) { return s.key === r; })) r = 'home';
+    if (!st.sections.some(function (s) { return s.key === r; })) {   // v2.11: صلاحية محدودة ← أول قسم مسموح
+      r = st.sections.some(function (s) { return s.key === 'home'; }) || !st.sections.length ? 'home' : st.sections[0].key;
+      if (r !== 'home') try { history.replaceState(null, '', location.pathname + location.search + '#/' + r); } catch (e) {}
+    }
+    renderShell();
     if (r === 'home') loadHome(false);
     else if (r === 'reports') loadReports();
+    else if (r === 'drvrep') loadDrvRep();
     else if (r === 'settings') renderSettings();
     else loadSection(r);
   }
@@ -266,7 +271,7 @@
       render();
     };
     var di = document.getElementById('dateIn');
-    var showDate = r === 'home' || r === 'reports';
+    var showDate = r === 'home' || r === 'reports' || r === 'drvrep';
     document.getElementById('dateField').classList.toggle('hide', !showDate);
     di.onchange = function () { st.date = di.value; render(); };
   }
@@ -583,6 +588,7 @@
         '<div class="muted rxnote"><span class="rxb hot">' + rx.repeatMin + '+</span> ' + t('rx_drv_note') + ' · ' + coord + ' ' + t('rx_coord_note') +
         (rep.length ? ' · ' + t('rx_follow') + ' <span class="num">' + rep.map(esc).join('، ') + '</span>' : '') + '</div>'
         : none));
+    if (only === 'a') return rxOnly(rx, 'a', secA);   // v2.11: تقرير السائقين لحاله ما يحتاج بقية الأقسام (دور Drivers يستلم بياناته فقط)
     // ب. ITS
     var its = rx.its, rec = its.filter(function (b) { return b.n30 >= 2; }).length;
     var src = function (b) { return b.src === 'cdc' ? t('rx_src_cdc') + (b.cdcN > 1 ? ' ×' + b.cdcN : '') : t('rx_src_rdy') + (b.place ? ' · ' + esc(tr(b.place)) : ''); };
@@ -804,6 +810,30 @@
     if (k === 'm') return { from: T.slice(0, 8) + '01', to: T };
     var f = repAddDays(T.slice(0, 8) + '01', -1);
     return { from: f.slice(0, 8) + '01', to: f };
+  }
+
+  /* v2.11: «تقرير إدارة السائقين» لدور Drivers – التقرير نفسه بدون أي قسم ثاني */
+  function loadDrvRep() {
+    var main = document.getElementById('main');
+    var D = st.date || repAddDays(todayStr(), -1);
+    var di = document.getElementById('dateIn'); if (di && !st.date) di.value = D;
+    var draw = function (rx) {
+      if (route() !== 'drvrep') return;
+      var html = rxDeptHTML(rx, null, 'a');
+      st.repCur = { ty: 'drivers', pages: [html], meta: { file: 'MBCO-Drivers-' + rx.date + '.pdf', caption: '', date: rx.date } };
+      main.innerHTML = '<div class="reptool noprint"><div><h1 style="margin:0;font-size:22px">' + esc(st.lang === 'en' ? 'Drivers report' : 'تقرير إدارة السائقين') + '</h1>' +
+        '<div class="muted" style="font-size:13px">' + esc(st.lang === 'en' ? 'Pick the day from the date at the top' : 'اختر اليوم من التاريخ بالأعلى') + '</div></div><span class="spacer"></span>' +
+        (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') + '<span id="repStatus" class="muted" role="status" style="font-size:13px"></span>' +
+        '<button type="button" class="btn" id="repDl">' + icon('download') + t('rep_download') + '</button></div>' +
+        '<div class="sheet" id="reportSheet"><div class="reppage">' + html + '</div></div>';
+      document.getElementById('repDl').onclick = function () { makeReport(false); };
+    };
+    var ck = 'rx|' + D, shown = ccGet(ck);
+    if (shown) draw(shown); else main.innerHTML = '<div class="loading"><div class="spin"></div>' + t('loading') + '</div>';
+    setSync(true);
+    api('reportX', { date: D }).then(function (j) { ccSet(ck, j.data); draw(j.data); })
+      .catch(function (e) { if (shown) toast(errText(e)); else failBox(main, e, loadDrvRep); })
+      .then(function () { setSync(false); });
   }
 
   function loadReports() {
@@ -4504,6 +4534,172 @@
     var pd = b.querySelector('#kPdf'); if (pd) pd.onclick = kpPrint;
   }
 
+  /* ================= شكاوى ومقترحات السائقين (v2.11 – بوت السائقين) ================= */
+  var DV = {
+    ar: { open: 'مفتوحة', all: 'الكل', 'new': 'جديدة', wip: 'جاري العمل عليها', done: 'مغلقة – تم اتخاذ الإجراء اللازم', invalid: 'مغلقة – غير صحيحة', invalidS: 'مغلق – غير مناسب',
+      closed: 'مغلقة', total: 'الإجمالي', kinds: 'كل الأنواع', C: 'بلاغ على مفتش', S: 'مقترح', id: 'الرقم', kind: 'النوع', created: 'وقت الرفع', driver: 'السائق',
+      place: 'المكان', desc: 'الوصف', status: 'الحالة', updated: 'آخر تحديث', none: 'ما فيه بلاغات بهذا الفلتر', users: 'مستخدمو البوت', xlsx: 'Excel',
+      when: 'التاريخ والوقت', cat: 'يخص', whenS: 'الوقت المقترح', insp: 'المفتش', by: 'رفعه', photo: 'عرض الصورة', hist: 'السجل', act: 'الإجراء',
+      note: 'التفاصيل (توصل لصاحب البلاغ والقروب)', send: 'إرسال التحديث', sent: 'تم التحديث ووصل الإشعار', needNote: 'اكتب التفاصيل قبل الإغلاق',
+      nobot: 'البوت غير مربوط: أضف DRV_BOT_TOKEN وشغّل «🚌 تجهيز بوت السائقين» من قائمة شيت الـ Hub.', nogroup: 'رقم القروب DRV_GROUP_ID ناقص: البلاغات ما توصل القروب.',
+      emp: 'الرقم الوظيفي', name: 'الاسم', tg: 'تلقرام', linked: 'مربوط', notlinked: 'لم يسجّل بعد', active: 'مفعل', stopped: 'موقوف', add: 'إضافة',
+      stop: 'إيقاف', enable: 'تفعيل', unlink: 'فك الربط', usersNote: 'فقط هالأرقام تقدر تستخدم البوت. أول حساب تلقرام يكتب الرقم ينربط فيه.', close: 'إغلاق', mid: 'وسطية', main: 'رئيسية',
+      selHint: 'اضغط على أي صف للتفاصيل والرد', sentU: 'وصل صاحب البلاغ', sentG: 'وصل القروب', notSent: 'ما وصل' },
+    en: { open: 'Open', all: 'All', 'new': 'New', wip: 'In progress', done: 'Closed – action taken', invalid: 'Closed – not valid', invalidS: 'Closed – not suitable',
+      closed: 'Closed', total: 'Total', kinds: 'All types', C: 'Complaint', S: 'Suggestion', id: 'No.', kind: 'Type', created: 'Submitted', driver: 'Driver',
+      place: 'Place', desc: 'Description', status: 'Status', updated: 'Updated', none: 'Nothing matches this filter', users: 'Bot users', xlsx: 'Excel',
+      when: 'Date & time', cat: 'Concerns', whenS: 'Suggested time', insp: 'Inspector', by: 'By', photo: 'View photo', hist: 'History', act: 'Action',
+      note: 'Details (sent to the submitter and the group)', send: 'Send update', sent: 'Updated and notified', needNote: 'Write details before closing',
+      nobot: 'Bot not connected: add DRV_BOT_TOKEN and run drvSetup from the Hub sheet menu.', nogroup: 'DRV_GROUP_ID missing: cases do not reach the group.',
+      emp: 'Employee ID', name: 'Name', tg: 'Telegram', linked: 'Linked', notlinked: 'Not registered yet', active: 'Active', stopped: 'Stopped', add: 'Add',
+      stop: 'Stop', enable: 'Enable', unlink: 'Unlink', usersNote: 'Only these IDs can use the bot. The first Telegram account that enters the ID is linked to it.', close: 'Close', mid: 'Intermediate', main: 'Main',
+      selHint: 'Click a row for details and reply', sentU: 'Submitter notified', sentG: 'Group notified', notSent: 'not delivered' }
+  };
+  function dv(k) { return (DV[st.lang === 'en' ? 'en' : 'ar'][k]) || DV.ar[k] || k; }
+  var DV_TONE = { 'new': 'b-info', wip: 'b-warn', done: 'b-ok', invalid: 'b-muted' };
+  function dvSt(c) { return c.status === 'invalid' && c.kind === 'S' ? dv('invalidS') : dv(c.status); }
+  function renderDrv(wrap) {
+    var D = st.drv = st.drv || { f: 'open', k: '', q: '', sel: '' };
+    D.wrap = wrap;
+    if (D.data) drvDraw(); else wrap.innerHTML = '<div class="loading"><div class="spin"></div>' + t('loading') + '</div>';
+    setSync(true);
+    api('drvList', {}).then(function (j) { D.data = j; if (route() === 'drvc') drvDraw(); })
+      .catch(function (e) { if (D.data) toast(errText(e)); else failBox(wrap, e, function () { renderDrv(wrap); }); })
+      .then(function () { setSync(false); });
+  }
+  function drvRows() {
+    var D = st.drv, q = D.q.trim().toLowerCase();
+    return (D.data.cases || []).filter(function (c) {
+      if (D.k && c.kind !== D.k) return false;
+      if (D.f === 'open' && !(c.status === 'new' || c.status === 'wip')) return false;
+      if (D.f === 'closed' && !(c.status === 'done' || c.status === 'invalid')) return false;
+      if (D.f === 'new' || D.f === 'wip') { if (c.status !== D.f) return false; }
+      if (q && [c.id, c.driver, c.station, c.desc, c.inspector, c.by_name, c.reply].join(' ').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function drvDraw() {
+    var D = st.drv, J = D.data, all = J.cases || [], wrap = D.wrap;
+    var cnt = { 'new': 0, wip: 0, closed: 0 };
+    all.forEach(function (c) { if (c.status === 'new') cnt['new']++; else if (c.status === 'wip') cnt.wip++; else cnt.closed++; });
+    var rows = drvRows();
+    var h = '';
+    if (!J.bot) h += '<div class="ctlmsg" style="padding:14px"><p style="margin:0">' + esc(dv('nobot')) + '</p></div>';
+    else if (!J.group) h += '<div class="ctlmsg" style="padding:14px"><p style="margin:0">' + esc(dv('nogroup')) + '</p></div>';
+    h += '<div class="card"><div class="kpis k4">' + [['new', cnt['new']], ['wip', cnt.wip], ['closed', cnt.closed], ['total', all.length]].map(function (k) {
+      return '<div class="kpi"><span class="l">' + esc(dv(k[0])) + '</span><span class="v num">' + k[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="toolbar noprint"><div class="seg" role="tablist" id="dvF">' + ['open', 'new', 'wip', 'closed', 'all'].map(function (f) {
+        return '<button type="button" role="tab" data-f="' + f + '" class="' + (D.f === f ? 'on' : '') + '" aria-selected="' + (D.f === f) + '">' + esc(dv(f)) + '</button>'; }).join('') + '</div>' +
+      '<select class="input" id="dvK" aria-label="' + esc(dv('kind')) + '">' + [['', 'kinds'], ['C', 'C'], ['S', 'S']].map(function (o) { return '<option value="' + o[0] + '"' + (D.k === o[0] ? ' selected' : '') + '>' + esc(dv(o[1])) + '</option>'; }).join('') + '</select>' +
+      '<label class="field search">' + t('search') + '<input class="input" type="search" id="dvQ" value="' + esc(D.q) + '"></label>' +
+      '<button type="button" class="btn" id="dvX">' + icon('download') + dv('xlsx') + '</button>' +
+      (J.canAct ? '<button type="button" class="btn" id="dvU">' + icon('settings') + dv('users') + '</button>' : '') + '</div>' +
+      '<div id="dvUsers"></div><div id="dvDet"></div>' +
+      '<div class="tblwrap"><table class="tbl twrap"><thead><tr>' + ['id', 'kind', 'created', 'driver', 'place', 'desc', 'status', 'updated'].map(function (k) { return '<th>' + esc(dv(k)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (rows.length ? rows.map(function (c) {
+        return '<tr class="clk' + (D.sel === c.id ? ' sel' : '') + '" data-id="' + esc(c.id) + '" tabindex="0"><td class="b ltr">' + esc(c.id) + '</td><td>' + esc(dv(c.kind)) + '</td><td class="num">' + esc(String(c.created || '').slice(5, 16)) + '</td>' +
+          '<td class="num b">' + esc(c.driver) + '</td><td>' + esc(c.station) + '</td><td class="dvdesc">' + esc(String(c.desc || '').slice(0, 90)) + (String(c.desc || '').length > 90 ? '…' : '') + '</td>' +
+          '<td><span class="tag ' + DV_TONE[c.status] + '">' + esc(dvSt(c)) + '</span></td><td class="num">' + esc(String(c.updated || '').slice(5, 16)) + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="muted">' + esc(dv('none')) + '</td></tr>') +
+      '</tbody></table></div><p class="muted rmeta">' + esc(dv('selHint')) + '</p></div>';
+    wrap.innerHTML = h;
+    wrap.querySelectorAll('#dvF button').forEach(function (b) { b.onclick = function () { D.f = b.getAttribute('data-f'); drvDraw(); }; });
+    document.getElementById('dvK').onchange = function () { D.k = this.value; drvDraw(); };
+    var qi = document.getElementById('dvQ'), qt;
+    qi.oninput = function () { clearTimeout(qt); qt = setTimeout(function () { D.q = qi.value; var pos = qi.selectionStart; drvDraw(); var n = document.getElementById('dvQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }, 250); };
+    document.getElementById('dvX').onclick = drvXlsx;
+    if (J.canAct) document.getElementById('dvU').onclick = function () { D.users = !D.users; drvUsersDraw(); };
+    wrap.querySelectorAll('tr[data-id]').forEach(function (tr) {
+      var go = function () { D.sel = D.sel === tr.getAttribute('data-id') ? '' : tr.getAttribute('data-id'); drvDraw(); if (D.sel) document.getElementById('dvDet').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      tr.onclick = go; tr.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    });
+    if (D.users) drvUsersDraw();
+    drvDetDraw();
+  }
+  function drvDetDraw() {
+    var D = st.drv, box = document.getElementById('dvDet'); if (!box) return;
+    var c = (D.data.cases || []).filter(function (x) { return x.id === D.sel; })[0];
+    if (!c) { box.innerHTML = ''; return; }
+    var row = function (l, v) { return v ? '<div class="crow"><span class="muted">' + esc(l) + '</span><b>' + v + '</b></div>' : ''; };
+    var h = '<div class="card dvcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2><span class="ltr">' + esc(c.id) + '</span> · ' + esc(dv(c.kind)) +
+      ' <span class="tag ' + DV_TONE[c.status] + '">' + esc(dvSt(c)) + '</span></h2><button type="button" class="btn sm" id="dvClose">' + esc(dv('close')) + '</button></div>' +
+      '<div class="dvgrid"><div>' + row(dv('driver'), '<span class="num">' + esc(c.driver) + '</span>') +
+      (c.kind === 'C' ? row(dv('when'), '<span class="num">' + esc(c.date) + ' · ' + esc(c.time) + '</span>') : row(dv('cat'), esc(c.category)) + row(dv('whenS'), esc(c.when_txt))) +
+      row(dv('place'), esc(c.station) + (c.st_type ? ' <span class="muted">(' + esc(c.st_type === 'وسطية' ? dv('mid') : dv('main')) + ')</span>' : '')) +
+      (c.kind === 'C' ? row(dv('insp'), esc(c.inspector)) : '') + row(dv('by'), esc(c.by_name) + ' · <span class="num">' + esc(c.by_emp) + '</span>') + row(dv('created'), '<span class="num">' + esc(c.created) + '</span>') +
+      '</div><div><div class="dvtext">' + esc(c.desc) + '</div>' + (c.photo ? '<button type="button" class="btn sm" id="dvPh">' + esc(dv('photo')) + '</button><div id="dvImg"></div>' : '') + '</div></div>' +
+      '<div><b>' + esc(dv('hist')) + '</b><ul class="dvtl">' + (c.history || []).map(function (x) {
+        return '<li><span class="tag ' + DV_TONE[x.status] + '">' + esc(dvSt({ status: x.status, kind: c.kind })) + '</span> <span class="num muted">' + esc(String(x.at).slice(0, 16)) + '</span> · ' + esc(x.by) + (x.note ? '<div class="dvtext">' + esc(x.note) + '</div>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+    if (D.data.canAct) {
+      var cur = D.act && D.act.id === c.id ? D.act.st : (c.status === 'new' ? 'wip' : c.status);
+      h += '<div class="dvact noprint"><b>' + esc(dv('act')) + '</b><div class="seg" id="dvS">' + ['wip', 'done', 'invalid'].map(function (s) {
+        return '<button type="button" data-s="' + s + '" class="' + (cur === s ? 'on' : '') + '">' + esc(dvSt({ status: s, kind: c.kind })) + '</button>'; }).join('') + '</div>' +
+        '<label class="field">' + esc(dv('note')) + '<textarea class="input" id="dvN" rows="3" style="height:auto;padding:8px 10px">' + esc(D.act && D.act.id === c.id ? D.act.note : '') + '</textarea></label>' +
+        '<div><button type="button" class="btn primary" id="dvSend">' + icon('send') + esc(dv('send')) + '</button> <span class="muted" id="dvMsg"></span></div></div>';
+    }
+    box.innerHTML = h + '</div>';
+    document.getElementById('dvClose').onclick = function () { D.sel = ''; drvDraw(); };
+    if (c.photo) document.getElementById('dvPh').onclick = function () {
+      var b = this; b.disabled = true;
+      api('drvPhoto', { id: c.id }).then(function (j) { document.getElementById('dvImg').innerHTML = '<img alt="' + esc(c.id) + '" style="max-width:100%;max-height:420px;border-radius:8px;margin-top:8px" src="data:' + esc(j.mime) + ';base64,' + j.b64 + '">'; b.remove(); })
+        .catch(function (e) { b.disabled = false; toast(errText(e)); });
+    };
+    if (!D.data.canAct) return;
+    D.act = { id: c.id, st: cur, note: (D.act && D.act.id === c.id) ? D.act.note : '' };
+    box.querySelectorAll('#dvS button').forEach(function (b) { b.onclick = function () { D.act.st = b.getAttribute('data-s'); D.act.note = document.getElementById('dvN').value; drvDetDraw(); }; });
+    document.getElementById('dvN').oninput = function () { D.act.note = this.value; };
+    document.getElementById('dvSend').onclick = function () {
+      var btn = this, note = document.getElementById('dvN').value.trim(), msg = document.getElementById('dvMsg');
+      if (D.act.st !== 'wip' && note.length < 3) { msg.textContent = dv('needNote'); document.getElementById('dvN').focus(); return; }
+      btn.disabled = true; msg.textContent = t('loading');
+      api('drvAct', { id: c.id, status: D.act.st, note: note }).then(function (j) {
+        c.status = D.act.st; c.reply = note; c.updated = j.at; c.updated_by = st.user.name;
+        (c.history = c.history || []).push({ at: j.at, by: st.user.name, status: D.act.st, note: note });
+        D.act = null;
+        toast(dv('sent') + ' · ' + dv('sentU') + (j.sent && j.sent.user ? ' ✓' : ' ✗') + ' · ' + dv('sentG') + (j.sent && j.sent.group ? ' ✓' : ' ✗'));
+        drvDraw();
+      }).catch(function (e) { btn.disabled = false; msg.textContent = errText(e); });
+    };
+  }
+  function drvUsersDraw() {
+    var D = st.drv, box = document.getElementById('dvUsers'); if (!box) return;
+    if (!D.users) { box.innerHTML = ''; return; }
+    var draw = function (list) {
+      box.innerHTML = '<div class="card dvcard"><h2>' + esc(dv('users')) + '</h2><p class="muted" style="margin:0">' + esc(dv('usersNote')) + '</p>' +
+        '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + esc(dv('emp')) + '</th><th>' + esc(dv('name')) + '</th><th>' + esc(dv('status')) + '</th><th>' + esc(dv('tg')) + '</th><th></th></tr></thead><tbody>' +
+        list.map(function (u) {
+          return '<tr><td class="num b">' + esc(u.emp_id) + '</td><td>' + esc(u.name) + '</td><td><span class="tag ' + (u.active ? 'b-ok' : 'b-muted') + '">' + esc(dv(u.active ? 'active' : 'stopped')) + '</span></td>' +
+            '<td>' + (u.linked ? '<span class="tag b-info">' + esc(dv('linked')) + '</span> <span class="muted">' + esc(u.tg_name || '') + '</span>' : '<span class="muted">' + esc(dv('notlinked')) + '</span>') + '</td>' +
+            '<td><button type="button" class="btn sm" data-u="' + esc(u.emp_id) + '" data-a="' + (u.active ? 'stop' : 'enable') + '">' + esc(dv(u.active ? 'stop' : 'enable')) + '</button>' +
+            (u.linked ? ' <button type="button" class="btn sm" data-u="' + esc(u.emp_id) + '" data-a="unlink">' + esc(dv('unlink')) + '</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="toolbar"><label class="field">' + esc(dv('emp')) + '<input class="input num" id="dvUe" inputmode="numeric" style="min-width:120px"></label>' +
+        '<label class="field">' + esc(dv('name')) + '<input class="input" id="dvUn"></label><button type="button" class="btn primary" id="dvUa">' + icon('plus') + esc(dv('add')) + '</button></div></div>';
+      var save = function (p) { api('drvUserSave', p).then(function (j) { draw(j.users); }).catch(function (e) { toast(errText(e)); }); };
+      box.querySelectorAll('button[data-u]').forEach(function (b) {
+        b.onclick = function () { var a = b.getAttribute('data-a'), p = { emp_id: b.getAttribute('data-u') }; if (a === 'unlink') p.unlink = true; else p.active = a === 'enable'; save(p); };
+      });
+      document.getElementById('dvUa').onclick = function () { var e = document.getElementById('dvUe').value.trim(); if (!e) return; save({ emp_id: e, name: document.getElementById('dvUn').value.trim() }); };
+    };
+    box.innerHTML = '<div class="loading"><div class="spin"></div>' + t('loading') + '</div>';
+    api('drvUsers', {}).then(function (j) { draw(j.users); }).catch(function (e) { failBox(box, e, drvUsersDraw); });
+  }
+  function drvXlsx() {
+    var X = window.MBCO_XLSX; if (!X) return toast('xlsx');
+    var head = { b: true, color: '#FFFFFF', fill: '#7B1E8F', h: 'center', border: 1, wrap: true }, cell = { border: 1, wrap: true }, title = { b: true, sz: 14, color: '#7B1E8F' };
+    var C = [['id', function (c) { return c.id; }, 10], ['kind', function (c) { return dv(c.kind); }, 14], ['status', dvSt, 22], ['created', function (c) { return c.created; }, 16],
+      ['by', function (c) { return c.by_name + ' (' + c.by_emp + ')'; }, 18], ['driver', function (c) { return c.driver; }, 10], ['when', function (c) { return c.kind === 'C' ? c.date + ' ' + c.time : c.when_txt; }, 16],
+      ['place', function (c) { return c.station + (c.st_type ? ' (' + c.st_type + ')' : ''); }, 20], ['insp', function (c) { return c.kind === 'C' ? c.inspector : c.category; }, 16],
+      ['desc', function (c) { return c.desc; }, 50], ['note', function (c) { return c.reply; }, 40], ['updated', function (c) { return c.updated + (c.updated_by ? ' · ' + c.updated_by : ''); }, 20]];
+    var rows = drvRows();
+    var sheets = [{ name: st.lang === 'en' ? 'Driver cases' : 'شكاوى السائقين', rtl: st.lang !== 'en', freeze: 'A4', cols: C.map(function (c) { return c[2]; }), merges: ['A1:' + X.colName(C.length - 1) + '1'],
+      rows: [[{ v: 'MBCO · ' + (st.lang === 'en' ? 'Driver complaints & suggestions' : 'شكاوى ومقترحات السائقين'), s: title }], [nowLocal()], C.map(function (c) { return { v: c[0] === 'note' ? (st.lang === 'en' ? 'Reply' : 'الرد') : dv(c[0]), s: head }; })]
+        .concat(rows.map(function (c) { return C.map(function (k) { var v = k[1](c); return { v: v === null || v === undefined ? '' : v, s: cell }; }); })) }];
+    var a = document.createElement('a'); a.href = URL.createObjectURL(X.write(sheets));
+    a.download = 'MBCO_Driver_cases_' + todayStr() + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  }
+
   function loadSection(key) {
     var main = document.getElementById('main');
     var s = st.sec[key] || { from: '', to: '', q: '' };
@@ -4513,6 +4709,11 @@
     var title = '<div class="pagehead"><div><h1>' + esc(st.lang === 'en' ? sec.en : sec.ar) + '</h1></div>' + modeSwitch(key, mode) +
       (mode === 'ctl' ? '<button type="button" class="btn sm hide noprint" id="ctlNew">' + icon('external') + t('ctl_newwin') + '</button>' : '') +
       (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') + '</div>';
+    if (key === 'drvc') {   // v2.11: شكاوى ومقترحات السائقين
+      main.innerHTML = title + '<div class="ctlnative" id="drvWrap"></div>';
+      renderDrv(document.getElementById('drvWrap'));
+      return;
+    }
     if (key === 'people') {
       main.innerHTML = title + '<div class="ctlnative" id="kpiWrap"></div>';
       if (st.user.role === 'Officer') { document.getElementById('kpiWrap').innerHTML = '<div class="ctlmsg"><p>' + esc(t('ctl_role')) + '</p></div>'; return; }
@@ -4681,7 +4882,7 @@
         document.getElementById('usersOut').innerHTML = '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + t('emp_id') + '</th><th>' + t('col_emp') + '</th><th>' + t('col_team') + '</th><th>' + t('role') + '</th><th>' + t('access') + '</th><th>' + t('last_login') + '</th><th></th></tr></thead><tbody>' +
           j.users.map(function (u) {
             return '<tr><td class="num">' + esc(u.emp_id) + '</td><td><b>' + esc(u.name) + '</b></td><td><select class="input" style="min-width:110px;height:36px" data-uteam="' + esc(u.emp_id) + '" aria-label="' + esc(t('col_team')) + '">' + (/^(ADM|ENF|STN)$/.test(u.team) ? '' : '<option value="" selected>' + esc(u.team || '—') + '</option>') + ['ENF', 'STN', 'ADM'].map(function (x) { return '<option value="' + x + '"' + (x === u.team ? ' selected' : '') + '>' + esc(t('tm_' + x)) + '</option>'; }).join('') + '</select></td>' +
-              '<td><select class="input" style="min-width:120px;height:36px" data-role="' + esc(u.emp_id) + '" aria-label="' + esc(t('role')) + '">' + ['Admin', 'Supervisor', 'Officer'].map(function (r) { return '<option' + (r === u.role ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></td>' +
+              '<td><select class="input" style="min-width:120px;height:36px" data-role="' + esc(u.emp_id) + '" aria-label="' + esc(t('role')) + '">' + ['Admin', 'Supervisor', 'Officer', 'Drivers'].map(function (r) { return '<option value="' + r + '"' + (r === u.role ? ' selected' : '') + '>' + (r === 'Drivers' ? (st.lang === 'en' ? 'Drivers (report only)' : 'Drivers (تقرير السائقين فقط)') : r) + '</option>'; }).join('') + '</select></td>' +
               '<td><button type="button" class="btn sm ' + (u.access === 'لا' ? '' : 'on') + '" data-access="' + esc(u.emp_id) + '" data-v="' + (u.access === 'لا' ? 'نعم' : 'لا') + '" aria-pressed="' + (u.access !== 'لا') + '">' + (u.access === 'لا' ? t('no') : t('yes')) + '</button></td>' +
               '<td class="num muted"><span class="ltr">' + esc(u.last_login || '—') + '</span></td><td><button type="button" class="btn sm" data-reset="' + esc(u.emp_id) + '">' + t('new_pin_btn') + '</button></td></tr>';
           }).join('') + '</tbody></table></div>';
