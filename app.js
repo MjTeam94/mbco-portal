@@ -2651,7 +2651,10 @@
       e_shift: 'فلتر الوردية ما ينطبق على جدول الموظفين (المؤشرات للفترة كاملة).', t_all: 'كل الفرق', t_enf: 'فريق التذاكر', t_stn: 'فريق المحطات',
       // التقرير
       r_daily: 'التقرير اليومي: الفحص والمخالفات', r_period: 'تقرير الفترة: الفحص والمخالفات', r_made: 'أُنشئ', r_foot: 'MBCO · فريق التذاكر · فريق المحطات', print: 'طباعة / حفظ PDF',
-      r_rdyn: 'ملاحظات فحص الجاهزية', r_byshemp: 'حسب الوردية', r_emps: 'حسب الموظف', r_nonotes: 'لا توجد ملاحظات', r_novio: 'لا توجد مخالفات'
+      r_rdyn: 'ملاحظات فحص الجاهزية', r_byshemp: 'حسب الوردية', r_emps: 'حسب الموظف', r_nonotes: 'لا توجد ملاحظات', r_novio: 'لا توجد مخالفات',
+      arc: 'أرشيف', arc_t: 'ملخص يومي من سجلات 2026 (قبل البوت)', ph: 'فيز', arc_buses: 'حافلة', y2026: 'من بداية السنة',
+      arc_note: 'يشمل أرشيف 2026 (ملخصات يومية قبل البوت). كل سطر أرشيف يمثل عدد حافلاته. «سليمة/غير مطابقة» لكل حافلة ما انحفظت في الأرشيف، فنسبة السليمة من سجلات البوت فقط.',
+      arc_long: 'الفترة الأطول من 3 شهور تطلع لموظف واحد: اختر الموظف عشان تشوف الفترة كاملة.'
     },
     en: {
       overview: 'Overview', stn: 'Station inspections', enf: 'Ticket inspections', vio: 'Violations', emps: 'Staff performance', daily: 'Report',
@@ -2675,7 +2678,10 @@
       e_note: 'Work days = operating days with at least one recorded operation. Click a header to sort. These same indicators will feed the KPI page.',
       e_shift: 'The shift filter does not apply to the staff table (whole period).', t_all: 'All teams', t_enf: 'Tickets team', t_stn: 'Stations team',
       r_daily: 'Daily report: inspections & violations', r_period: 'Period report: inspections & violations', r_made: 'Generated', r_foot: 'MBCO · Tickets team · Stations team', print: 'Print / save PDF',
-      r_rdyn: 'Readiness findings', r_byshemp: 'By shift', r_emps: 'By employee', r_nonotes: 'No findings', r_novio: 'No violations'
+      r_rdyn: 'Readiness findings', r_byshemp: 'By shift', r_emps: 'By employee', r_nonotes: 'No findings', r_novio: 'No violations',
+      arc: 'Archive', arc_t: 'Daily summary from the 2026 records (before the bot)', ph: 'Phase', arc_buses: 'buses', y2026: 'Since Jan',
+      arc_note: 'Includes the 2026 archive (daily summaries before the bot). Each archive row stands for its buses. Pass/fail per bus was not kept, so pass rates use bot records only.',
+      arc_long: 'Periods longer than 3 months show for one employee: pick an employee to see the full period.'
     }
   };
   function it(k) { return (IT[st.lang] && IT[st.lang][k]) || IT.ar[k] || k; }
@@ -2692,7 +2698,7 @@
         return '<button type="button" data-itab="' + k + '" class="' + (I.tab === k ? 'on' : '') + '">' + it(k) + '</button>'; }).join('') + '</div>' +
         '<div class="rstctl"><label class="field">' + it('from') + '<input class="input num" type="date" id="iFrom" value="' + esc(I.from) + '"></label>' +
         '<label class="field">' + it('to') + '<input class="input num" type="date" id="iTo" value="' + esc(I.to) + '"></label>' +
-        '<div class="ichips">' + [['0', 'today'], ['1', 'yday'], ['7', 'd7'], ['30', 'd30']].map(function (q) { return '<button type="button" class="ichip" data-iq="' + q[0] + '">' + it(q[1]) + '</button>'; }).join('') + '</div>' +
+        '<div class="ichips">' + [['0', 'today'], ['1', 'yday'], ['7', 'd7'], ['30', 'd30'], ['y', 'y2026']].map(function (q) { return '<button type="button" class="ichip" data-iq="' + q[0] + '">' + it(q[1]) + '</button>'; }).join('') + '</div>' +
         '<label class="field">' + it('shift') + '<select class="input" id="iSh"></select></label>' +
         '<label class="field">' + it('emp') + '<select class="input" id="iEmp"></select></label>' +
         '<button type="button" class="btn sm" id="iRef">' + icon('refresh') + rt('refresh') + '</button></div></div>' +
@@ -2701,24 +2707,32 @@
         b.onclick = function () { I.tab = b.getAttribute('data-itab'); ls.set('mbco_ins_tab', I.tab); wrap.querySelectorAll('[data-itab]').forEach(function (x) { x.classList.toggle('on', x === b); }); insDraw(); };
       });
       var f = document.getElementById('iFrom'), tt = document.getElementById('iTo');
-      f.onchange = tt.onchange = function () { I.from = f.value; I.to = tt.value; renderIns(wrap, true); };
+      f.onchange = tt.onchange = function () { I.from = I.wantFrom = f.value; I.to = tt.value; renderIns(wrap, true); };
       wrap.querySelectorAll('[data-iq]').forEach(function (b) {
         b.onclick = function () {
-          var n = +b.getAttribute('data-iq'), td = (I.d && I.d.today) || todayStr();
-          if (n === 0) { I.from = I.to = td; } else if (n === 1) { I.from = I.to = dAdd(td, -1); } else { I.from = dAdd(td, -(n - 1)); I.to = td; }
+          var q = b.getAttribute('data-iq'), n = +q, td = (I.d && I.d.today) || todayStr();
+          if (q === 'y') { I.from = td.slice(0, 4) + '-01-01'; I.to = td; }   // 2.12: من بداية السنة (موظف واحد = كل داتاه مع الأرشيف)
+          else if (n === 0) { I.from = I.to = td; } else if (n === 1) { I.from = I.to = dAdd(td, -1); } else { I.from = dAdd(td, -(n - 1)); I.to = td; }
+          I.wantFrom = I.from;
           renderIns(wrap, false);
         };
       });
       document.getElementById('iSh').onchange = function () { I.sh = this.value; insDraw(); };
-      document.getElementById('iEmp').onchange = function () { I.emp = this.value; insDraw(); };
+      document.getElementById('iEmp').onchange = function () {
+        I.emp = this.value;
+        var want = I.wantFrom || I.from;
+        if (iSpan(want, I.to) > 92 || (I.d && I.d.emp)) { I.from = want; renderIns(wrap, false); }   // فترة طويلة = تنطلب لموظف واحد من الـ Hub
+        else insDraw();
+      };
       document.getElementById('iRef').onclick = function () { renderIns(wrap, true); };
     }
-    var ck = I.from + '|' + I.to;
+    var empQ = I.emp && iSpan(I.from, I.to) > 92 ? I.emp : '';
+    var ck = I.from + '|' + I.to + '|' + empQ;
     if (I.d && I.key === ck && !force && Date.now() - I.at < 60000) return insDraw();
     setSync(true);
-    return api('insDash', { from: I.from, to: I.to, fresh: !!force }).then(function (j) {
+    return api('insDash', { from: I.from, to: I.to, emp: empQ, fresh: !!force }).then(function (j) {
       I.d = j.data; I.at = Date.now(); addDict(I.d.dict);
-      I.from = I.d.from; I.to = I.d.to; I.key = I.from + '|' + I.to;
+      I.from = I.d.from; I.to = I.d.to; I.key = I.from + '|' + I.to + '|' + (I.d.emp || '');
       var f = document.getElementById('iFrom'), tt = document.getElementById('iTo'); if (f) { f.value = I.from; tt.value = I.to; }
       if (route() === 'ins') insDraw();
     }).catch(function (e) { var b = document.getElementById('insBody'); if (b && route() === 'ins') failBox(b, e, function () { renderIns(wrap, true); }); })
@@ -2736,6 +2750,7 @@
     sh.innerHTML = '<option value="">' + it('all') + '</option>' + ['1', '2', '3'].map(function (c) { return '<option value="' + c + '"' + (I.sh === c ? ' selected' : '') + '>' + c + ' · ' + it('sh' + c) + '</option>'; }).join('');
     var seen = {}, list = [];
     D.rdy.concat(D.ins, D.vio, D.cov).forEach(function (r) { var id = String(r.emp_id || ''); if (id && !seen[id]) { seen[id] = 1; list.push({ id: id, n: iName(r) }); } });
+    (D.emps || []).forEach(function (e) { if ((e.team === 'ENF' || e.team === 'STN') && !seen[e.id]) { seen[e.id] = 1; list.push({ id: e.id, n: st.lang === 'en' && e.en ? e.en : e.ar }); } });   // 2.12: كل الموظفين حتى لو الرد لموظف واحد
     list.sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'ar'); });
     em.innerHTML = '<option value="">' + it('all') + '</option>' + list.map(function (e) { return '<option value="' + esc(e.id) + '"' + (I.emp === e.id ? ' selected' : '') + '>' + esc(e.n) + ' (' + esc(e.id) + ')</option>'; }).join('');
   }
@@ -2749,7 +2764,21 @@
 
   /* ---------- أدوات ---------- */
   function iName(r) { var n = r.emp_name || r.name || r.emp_id || ''; return st.lang === 'en' ? tr(n) : n; }
+  function iSpan(a, b) { var x = Date.parse(a), y = Date.parse(b); return isNaN(x) || isNaN(y) ? 0 : Math.round((y - x) / 864e5); }
   function iSum(a, k) { return a.reduce(function (x, r) { return x + (+r[k] || 0); }, 0); }
+  /* 2.12: سطر الأرشيف = ملخص يومي يمثل n حافلة. الحي = حافلة وحدة */
+  function iW(r) { return r.arc ? (+r.n || 0) : 1; }
+  function iLen(a) { return a.reduce(function (x, r) { return x + iW(r); }, 0); }
+  function iLive(a) { return a.filter(function (r) { return !r.arc; }); }
+  function iNok(r, k) { return r.arc ? (+r['nok_' + k] || 0) : (r[k] === 'غير مطابق' ? 1 : 0); }
+  function iNokSum(a, k) { return a.reduce(function (x, r) { return x + iNok(r, k); }, 0); }
+  function iCountW(rows, fn) { var m = {}; rows.forEach(function (r) { var k = fn(r); if (k === '' || k === null || k === undefined) return; m[k] = (m[k] || 0) + iW(r); }); return Object.keys(m).map(function (k) { return { l: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
+  function iArcNote(F) {
+    var a = F.rdy.concat(F.ins, F.vio).filter(function (r) { return r.arc; }).length, I = st.ins;
+    var h = I.d && I.d.clamped ? '<div class="romsg warn">' + it('arc_long') + '</div>' : '';
+    return h + (a ? '<div class="romsg">📦 ' + it('arc_note') + '</div>' : '');
+  }
+  function iArcTag(r) { return r.arc ? ' <span class="tag b-muted" title="' + esc(it('arc_t')) + '">📦 ' + it('arc') + (r.phase ? ' · ' + it('ph') + ' ' + esc(r.phase) : '') + '</span>' : ''; }
   function iPct(a, b) { return b ? Math.round(a / b * 1000) / 10 + '%' : '—'; }
   function iDur(min) { min = Math.max(0, Math.round(+min || 0)); var h = Math.floor(min / 60), s = h ? h + ' ' + it('h') + ' ' + (min % 60) + ' ' + it('min') : min + ' ' + it('min'); return '<bdi dir="' + (st.lang === 'en' ? 'ltr' : 'rtl') + '">' + s + '</bdi>'; }
   function iMoney(n) { return Math.round(+n || 0).toLocaleString('en-US'); }
@@ -2774,7 +2803,7 @@
   function iDays() { var I = st.ins, out = []; for (var x = I.from; x && x <= I.to && out.length < 120; x = dAdd(x, 1)) out.push(x); return out; }
   /* أعمدة يومية (3 سلاسل بنفس ألوان الهوية) */
   function iTrend(F) {
-    var days = iDays(), ser = [['s_rdy', F.rdy], ['s_ins', F.ins], ['s_vio', F.vio]].map(function (s) { var m = {}; s[1].forEach(function (r) { m[r.shift_date] = (m[r.shift_date] || 0) + 1; }); return { l: it(s[0]), m: m }; });
+    var days = iDays(), ser = [['s_rdy', F.rdy], ['s_ins', F.ins], ['s_vio', F.vio]].map(function (s) { var m = {}; s[1].forEach(function (r) { m[r.shift_date] = (m[r.shift_date] || 0) + iW(r); }); return { l: it(s[0]), m: m }; });
     var mx = 1; days.forEach(function (d) { ser.forEach(function (s) { mx = Math.max(mx, s.m[d] || 0); }); });
     var step = Math.ceil(days.length / 15);
     return '<div class="ilegend">' + ser.map(function (s, i) { return '<span><i style="background:' + I_COL[i] + '"></i>' + esc(s.l) + '</span>'; }).join('') + '</div>' +
@@ -2793,9 +2822,9 @@
     return '<div class="icols hrs">' + hrs.map(function (h) { var v = m[h] || 0; return '<div class="icol" title="' + ('0' + h).slice(-2) + ':00 · ' + v + '"><div class="ibars"><i style="height:' + (v / mx * 100).toFixed(1) + '%;background:' + I_COL[0] + '">' + (v ? '<em>' + v + '</em>' : '') + '</i></div><span class="ilb">' + ('0' + h).slice(-2) + '</span></div>'; }).join('') + '</div>';
   }
   function iByShift(rows) { return iCount(rows, function (r) { return r.shift ? String(r.shift) : ''; }).map(function (x) { return { l: iShName(x.l), v: x.v }; }); }
-  function iByEmp(rows) { var m = {}; rows.forEach(function (r) { var k = iName(r); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).map(function (k) { return { l: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
+  function iByEmp(rows) { var m = {}; rows.forEach(function (r) { var k = iName(r); if (k) m[k] = (m[k] || 0) + iW(r); }); return Object.keys(m).map(function (k) { return { l: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
   function iRouteRate(rows) {
-    var m = {}; rows.forEach(function (r) { var k = r.route || '—'; m[k] = m[k] || [0, 0]; m[k][0] += +r.no_tickets || 0; m[k][1] += +r.total_pax || 0; });
+    var m = {}; rows.forEach(function (r) { if (r.arc) return; var k = r.route || '—'; m[k] = m[k] || [0, 0]; m[k][0] += +r.no_tickets || 0; m[k][1] += +r.total_pax || 0; });
     return Object.keys(m).filter(function (k) { return m[k][1] > 0; }).map(function (k) { return { l: (st.lang === 'en' ? 'Route ' : 'مسار ') + k, v: Math.round(m[k][0] / m[k][1] * 1000) / 10, n: m[k][0], p: m[k][1] }; }).sort(function (a, b) { return b.v - a.v; });
   }
   function iSearch(rows, q) { q = String(q || '').trim().toLowerCase(); if (!q) return rows; return rows.filter(function (r) { return Object.keys(r).some(function (k) { var v = r[k]; return v !== '' && v !== null && (String(v).toLowerCase().indexOf(q) >= 0 || String(tr(String(v))).toLowerCase().indexOf(q) >= 0); }); }); }
@@ -2811,16 +2840,16 @@
   /* أعمدة السجلات + نسخة CSV (نص بدون HTML) */
   var I_COLS = {
     rdy: function () { var items = st.ins.d.items; return [
-      ['t_time', function (r) { return iTime(r.end_time || r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>'; }],
-      ['t_loc', function (r) { return esc(r.location_type === 'محطة' || r.station ? tr(r.station || '') : it('bus_l')); }], ['t_bus', function (r) { return '<b class="ltr">' + esc(r.bus_no) + '</b>'; }],
+      ['t_time', function (r) { return r.arc ? '<span class="ltr">' + esc(r.shift_date) + '</span>' : iTime(r.end_time || r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>' + iArcTag(r); }],
+      ['t_loc', function (r) { return r.arc ? '<span class="muted">—</span>' : esc(r.location_type === 'محطة' || r.station ? tr(r.station || '') : it('bus_l')); }], ['t_bus', function (r) { return r.arc ? '<b class="num">' + r.n + '</b> ' + it('arc_buses') : '<b class="ltr">' + esc(r.bus_no) + '</b>'; }],
       ['t_emp', function (r) { return esc(iName(r)) + '<div class="muted num">' + esc(r.emp_id) + '</div>'; }],
-      ['t_res', function (r) { return +r.failed_count > 0 ? '<span class="tbad">✖ ' + esc(tr(r.failed_items) || r.failed_count) + '</span>' : '<span class="tok">' + it('okall') + '</span>'; }],
-      ['t_items', function (r) { return '<span class="ichk">' + items.map(function (x) { var v = r[x[0]]; return '<i class="' + (v === 'غير مطابق' ? 'no' : v ? 'ok' : '') + '" title="' + esc(tr(x[1])) + '">' + esc(tr(x[1])) + '</i>'; }).join('') + '</span>'; }],
+      ['t_res', function (r) { if (r.arc) return r.failed_items ? '<span class="twarn">✖ ' + esc(tr(r.failed_items)) + '</span>' : '<span class="tok">' + it('okall') + '</span>'; return +r.failed_count > 0 ? '<span class="tbad">✖ ' + esc(tr(r.failed_items) || r.failed_count) + '</span>' : '<span class="tok">' + it('okall') + '</span>'; }],
+      ['t_items', function (r) { return '<span class="ichk">' + items.map(function (x) { if (r.arc) { var ok = +r['ok_' + x[0]] || 0, no = +r['nok_' + x[0]] || 0; return '<i class="' + (no ? 'no' : ok ? 'ok' : '') + '" title="' + esc(tr(x[1])) + '">' + esc(tr(x[1])) + (ok + no ? ' <b class="num">' + ok + '/' + (ok + no) + '</b>' : '') + '</i>'; } var v = r[x[0]]; return '<i class="' + (v === 'غير مطابق' ? 'no' : v ? 'ok' : '') + '" title="' + esc(tr(x[1])) + '">' + esc(tr(x[1])) + '</i>'; }).join('') + '</span>'; }],
       ['t_notes', function (r) { return esc(r.notes); }], ['t_att', iLinks], ['t_entry', function (r) { return esc(iEntry(r.entry_method)); }]
     ]; },
     ins: function () { return [
-      ['t_time', function (r) { return iTime(r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>'; }],
-      ['t_bus', function (r) { return '<b class="ltr">' + esc(r.bus_no) + '</b>'; }], ['t_route', function (r) { return esc(r.route); }],
+      ['t_time', function (r) { return r.arc ? '<span class="ltr">' + esc(r.shift_date) + '</span>' : iTime(r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>' + iArcTag(r); }],
+      ['t_bus', function (r) { return r.arc ? '<b class="num">' + r.n + '</b> ' + it('arc_buses') : '<b class="ltr">' + esc(r.bus_no) + '</b>'; }], ['t_route', function (r) { return esc(r.route); }],
       ['t_emp', function (r) { return esc(iName(r)) + '<div class="muted num">' + esc(r.emp_id) + '</div>'; }],
       ['t_src', function (r) { return esc(tr(r.source || '')) + (r.cdc_ref ? '<div class="muted ltr">' + esc(r.cdc_ref) + '</div>' : ''); }],
       ['t_valid', function (r) { return r.valid_tickets; }, 'num'], ['t_not', function (r) { return r.no_tickets ? '<b class="twarn">' + r.no_tickets + '</b>' : '0'; }, 'num'], ['t_pax', function (r) { return r.total_pax; }, 'num'],
@@ -2828,7 +2857,7 @@
       ['t_driver', function (r) { return '<span class="num">' + esc(r.driver_id) + '</span>'; }], ['t_notes', function (r) { return esc(r.notes); }], ['t_att', iLinks], ['t_entry', function (r) { return esc(iEntry(r.entry_method)); }]
     ]; },
     vio: function () { return [
-      ['t_time', function (r) { return iTime(r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>'; }],
+      ['t_time', function (r) { return iTime(r.start_time); }], ['t_id', function (r) { return '<span class="ltr">' + esc(r.case_id) + '</span>' + iArcTag(r); }],
       ['t_type', function (r) { return esc(tr(r.violation_type)) + (r.violation_code ? '<div class="muted num">' + esc(r.violation_code) + '</div>' : ''); }],
       ['t_amt', function (r) { return '<b>' + iMoney(r.fine_amount) + '</b>'; }, 'num'], ['t_vno', function (r) { return '<span class="num">' + esc(r.violation_no) + '</span>'; }],
       ['t_loc', function (r) { return r.at_station ? esc(it('station') + ' ' + tr(r.station)) : '<span class="ltr">' + esc(r.bus_no) + '</span>' + (r.route ? ' / ' + esc(r.route) : ''); }],
@@ -2858,21 +2887,21 @@
 
   /* ---------- نظرة عامة ---------- */
   function insKpis(F) {
-    var pax = iSum(F.ins, 'total_pax'), noT = iSum(F.ins, 'no_tickets'), ok = F.rdy.filter(function (r) { return !(+r.failed_count > 0); }).length;
-    return { pax: pax, noT: noT, ok: ok, fines: iSum(F.vio, 'fine_amount'), police: F.vio.filter(function (r) { return r.police; }).length, covMin: iSum(F.cov, 'duration_min') };
+    var pax = iSum(F.ins, 'total_pax'), noT = iSum(F.ins, 'no_tickets'), LR = iLive(F.rdy), ok = LR.filter(function (r) { return !(+r.failed_count > 0); }).length;
+    return { pax: pax, noT: noT, ok: ok, liveRdy: LR.length, nRdy: iLen(F.rdy), nIns: iLen(F.ins), fines: iSum(F.vio, 'fine_amount'), police: F.vio.filter(function (r) { return r.police; }).length, covMin: iSum(F.cov, 'duration_min') };
   }
   function insOverview() {
     var F = insF(), K = insKpis(F);
     var h = '<div class="kpis k6">' +
-      rKpi(it('k_rdy'), F.rdy.length) + rKpi(it('k_okr'), iPct(K.ok, F.rdy.length), 'ok') +
-      rKpi(it('k_ins'), F.ins.length) + rKpi(it('k_pax'), K.pax) + rKpi(it('k_rate'), iPct(K.noT, K.pax), K.noT ? 'warn' : '') +
+      rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_okr'), iPct(K.ok, K.liveRdy), 'ok') +
+      rKpi(it('k_ins'), K.nIns) + rKpi(it('k_pax'), K.pax) + rKpi(it('k_rate'), iPct(K.noT, K.pax), K.noT ? 'warn' : '') +
       rKpi(it('k_vio'), F.vio.length, F.vio.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(K.fines)) + rKpi(it('k_911'), K.police) +
       rKpi(it('k_cov') + ' (' + F.cov.length + ' ' + it('times') + ')', iDur(K.covMin)) + '</div>';
     h += '<div class="row2 r2eq">' + iCard(it('c_trend'), iTrend(F)) + iCard(it('c_hour'), iHours(F)) + '</div>';
-    var items = st.ins.d.items.map(function (x) { return { l: x[1], v: F.rdy.filter(function (r) { return r[x[0]] === 'غير مطابق'; }).length }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; });
-    h += '<div class="igrid3">' +
-      '<section class="card ipane" data-go="stn"><div class="chead"><span class="bar4"></span><h2>🚏 ' + it('stn') + '</h2><span class="muted num">' + F.rdy.length + '</span></div>' + iBars(items, null, 5) + '</section>' +
-      '<section class="card ipane" data-go="enf"><div class="chead"><span class="bar4"></span><h2>🎫 ' + it('enf') + '</h2><span class="muted num">' + F.ins.length + '</span></div>' + iBars(iRouteRate(F.ins), function (v) { return v + '%'; }, 5) + '</section>' +
+    var items = st.ins.d.items.map(function (x) { return { l: x[1], v: iNokSum(F.rdy, x[0]) }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; });
+    h += iArcNote(F) + '<div class="igrid3">' +
+      '<section class="card ipane" data-go="stn"><div class="chead"><span class="bar4"></span><h2>🚏 ' + it('stn') + '</h2><span class="muted num">' + K.nRdy + '</span></div>' + iBars(items, null, 5) + '</section>' +
+      '<section class="card ipane" data-go="enf"><div class="chead"><span class="bar4"></span><h2>🎫 ' + it('enf') + '</h2><span class="muted num">' + K.nIns + '</span></div>' + iBars(iRouteRate(F.ins), function (v) { return v + '%'; }, 5) + '</section>' +
       '<section class="card ipane" data-go="vio"><div class="chead"><span class="bar4"></span><h2>📝 ' + it('vio') + '</h2><span class="muted num">' + F.vio.length + '</span></div>' + iBars(iCount(F.vio, function (r) { return r.violation_type || '—'; }), null, 5) + '</section>' +
       '</div>';
     return h;
@@ -2880,14 +2909,14 @@
 
   /* ---------- فحص المحطات ---------- */
   function insStn() {
-    var F = insF(), R = F.rdy, ok = R.filter(function (r) { return !(+r.failed_count > 0); }).length;
-    var items = st.ins.d.items.map(function (x) { return { l: x[1], v: R.filter(function (r) { return r[x[0]] === 'غير مطابق'; }).length }; }).sort(function (a, b) { return b.v - a.v; });
-    var stations = iCount(R, function (r) { return r.station || it('bus_l'); });
-    return '<div class="kpis k6">' + rKpi(it('k_rdy'), R.length) + rKpi(it('k_ok'), ok + ' <small>' + iPct(ok, R.length) + '</small>', 'ok') + rKpi(it('k_fail'), R.length - ok, R.length - ok ? 'warn' : '') +
+    var F = insF(), R = F.rdy, LR = iLive(R), ok = LR.filter(function (r) { return !(+r.failed_count > 0); }).length, NR = iLen(R);
+    var items = st.ins.d.items.map(function (x) { return { l: x[1], v: iNokSum(R, x[0]) }; }).sort(function (a, b) { return b.v - a.v; });
+    var stations = iCount(LR, function (r) { return r.station || it('bus_l'); });
+    return iArcNote(F) + '<div class="kpis k6">' + rKpi(it('k_rdy'), NR) + rKpi(it('k_ok'), ok + ' <small>' + iPct(ok, LR.length) + '</small>', 'ok') + rKpi(it('k_fail'), LR.length - ok, LR.length - ok ? 'warn' : '') +
       rKpi(it('k_buses'), Object.keys(R.reduce(function (m, r) { if (r.bus_no) m[r.bus_no] = 1; return m; }, {})).length) + rKpi(it('k_stations'), stations.length) + '</div>' +
-      '<div class="row2 r2eq">' + iCard(it('c_items'), iBars(items, function (v) { return v + ' <span class="muted">' + iPct(v, R.length) + '</span>'; })) +
+      '<div class="row2 r2eq">' + iCard(it('c_items'), iBars(items, function (v) { return v + ' <span class="muted">' + iPct(v, NR) + '</span>'; })) +
       iCard(it('c_buses'), iBars(iCount(R.filter(function (r) { return +r.failed_count > 0; }), function (r) { return r.bus_no; }))) + '</div>' +
-      '<div class="row2 r2eq">' + iCard(it('c_byst'), iBars(stations.map(function (s) { var f = R.filter(function (r) { return (r.station || it('bus_l')) === s.l && +r.failed_count > 0; }).length; return { l: s.l, v: s.v, f: f }; }), function (v, x) { return v + (x.f ? ' <span class="twarn">✖' + x.f + '</span>' : ''); })) +
+      '<div class="row2 r2eq">' + iCard(it('c_byst'), iBars(stations.map(function (s) { var f = LR.filter(function (r) { return (r.station || it('bus_l')) === s.l && +r.failed_count > 0; }).length; return { l: s.l, v: s.v, f: f }; }), function (v, x) { return v + (x.f ? ' <span class="twarn">✖' + x.f + '</span>' : ''); })) +
       iCard(it('c_bysh') + ' · ' + it('c_byemp'), iBars(iByShift(R), null) + '<hr class="isep">' + iBars(iByEmp(R), null, 8)) + '</div>' +
       iTable('rdy', I_COLS.rdy(), R, it('rec_rdy'));
   }
@@ -2897,11 +2926,11 @@
     var F = insF(), R = F.ins, pax = iSum(R, 'total_pax'), noT = iSum(R, 'no_tickets'), cdc = R.filter(function (r) { return r.from_cdc; }).length;
     var dur = R.filter(function (r) { return +r.duration_min > 0; });
     var buses = {}; R.forEach(function (r) { if (r.bus_no && +r.no_tickets) buses[r.bus_no] = (buses[r.bus_no] || 0) + (+r.no_tickets); });
-    return '<div class="kpis k6">' + rKpi(it('k_ins'), R.length) + rKpi(it('k_cdc'), cdc) + rKpi(it('k_pax'), pax) + rKpi(it('k_not'), noT + ' <small>' + iPct(noT, pax) + '</small>', noT ? 'warn' : '') +
+    return iArcNote(F) + '<div class="kpis k6">' + rKpi(it('k_ins'), iLen(R)) + rKpi(it('k_cdc'), cdc) + rKpi(it('k_pax'), pax) + rKpi(it('k_not'), noT + ' <small>' + iPct(noT, pax) + '</small>', noT ? 'warn' : '') +
       rKpi(it('k_dur'), dur.length ? iDur(iSum(dur, 'duration_min') / dur.length) : '—') + rKpi(it('k_invio'), iSum(R, 'violations_count')) +
       rKpi(it('k_cov') + ' (' + F.cov.length + ' ' + it('times') + ')', iDur(iSum(F.cov, 'duration_min'))) + '</div>' +
       '<div class="row2 r2eq">' + iCard(it('c_route'), iBars(iRouteRate(R), function (v, x) { return v + '% <span class="muted">(' + x.n + '/' + x.p + ')</span>'; }, 13)) +
-      iCard(it('c_src'), iBars(iCount(R, function (r) { return r.source || '—'; }))) + '</div>' +
+      iCard(it('c_src'), iBars(iCountW(R, function (r) { return r.source || '—'; }))) + '</div>' +
       '<div class="row2 r2eq">' + iCard(it('c_busnot'), iBars(Object.keys(buses).map(function (k) { return { l: k, v: buses[k] }; }).sort(function (a, b) { return b.v - a.v; }))) +
       iCard(it('c_bysh') + ' · ' + it('c_byemp'), iBars(iByShift(R), null) + '<hr class="isep">' + iBars(iByEmp(R), null, 8)) + '</div>' +
       iTable('ins', I_COLS.ins(), R, it('rec_ins')) +
@@ -2915,7 +2944,7 @@
     var arr = pol.map(function (r) { if (!r.police_call_time || !r.police_arrival_time) return null; var a = Date.parse(r.police_call_time.replace(' ', 'T')), b = Date.parse(r.police_arrival_time.replace(' ', 'T')); return b >= a ? (b - a) / 60000 : null; }).filter(function (x) { return x !== null && x < 600; });
     var amt = {}; R.forEach(function (r) { var k = r.violation_type || '—'; amt[k] = (amt[k] || 0) + (+r.fine_amount || 0); });
     var st_ = R.filter(function (r) { return r.at_station; }).length;
-    return '<div class="kpis k6">' + rKpi(it('k_vio'), R.length, R.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(fines)) + rKpi(it('k_911'), pol.length) +
+    return iArcNote(F) + '<div class="kpis k6">' + rKpi(it('k_vio'), R.length, R.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(fines)) + rKpi(it('k_911'), pol.length) +
       rKpi(it('k_inbus'), R.length - st_) + rKpi(it('k_atstn'), st_) + rKpi(it('k_pol'), arr.length ? iDur(arr.reduce(function (a, b) { return a + b; }, 0) / arr.length) : '—') + '</div>' +
       '<div class="row2 r2eq">' + iCard(it('c_type'), iBars(iCount(R, function (r) { return r.violation_type || '—'; }), function (v, x) { return v + ' <span class="muted">· ' + iMoney(amt[x.l]) + '</span>'; }, 19)) +
       iCard(it('c_loc'), iBars(iCount(R, function (r) { return r.at_station ? it('station') + ' ' + (r.station || '') : it('inbus'); }))) + '</div>' +
@@ -2973,23 +3002,23 @@
     var I = st.ins, F = insF(), K = insKpis(F), one = I.from === I.to;
     var period = one ? I.from : I.from + ' → ' + I.to;
     var shifts = []; F.rdy.concat(F.ins, F.vio).forEach(function (r) { if (r.shift && shifts.indexOf(String(r.shift)) < 0) shifts.push(String(r.shift)); }); shifts.sort();
-    var byShift = shifts.map(function (sh) { var f = function (r) { return String(r.shift) === sh; }, A = F.rdy.filter(f), B = F.ins.filter(f), C = F.vio.filter(f);
+    var byShift = shifts.map(function (sh) { var f = function (r) { return String(r.shift) === sh; }, A = iLive(F.rdy).filter(f), B = iLive(F.ins).filter(f), C = F.vio.filter(f);
       return '<tr><td>' + esc(iShName(sh)) + '</td><td class="num">' + A.length + '</td><td class="num">' + A.filter(function (r) { return +r.failed_count > 0; }).length + '</td><td class="num">' + B.length + '</td><td class="num">' + iSum(B, 'total_pax') + '</td><td class="num">' + iSum(B, 'no_tickets') + '</td><td class="num">' + C.length + '</td><td class="num">' + iMoney(iSum(C, 'fine_amount')) + '</td></tr>'; }).join('');
     var E = {}; var g = function (r) { var k = String(r.emp_id || r.emp_name); return E[k] || (E[k] = { n: iName(r), id: r.emp_id, rdy: 0, ins: 0, vio: 0, f: 0 }); };
-    F.rdy.forEach(function (r) { g(r).rdy++; }); F.ins.forEach(function (r) { g(r).ins++; }); F.vio.forEach(function (r) { var x = g(r); x.vio++; x.f += +r.fine_amount || 0; });
+    F.rdy.forEach(function (r) { g(r).rdy += iW(r); }); F.ins.forEach(function (r) { g(r).ins += iW(r); }); F.vio.forEach(function (r) { var x = g(r); x.vio++; x.f += +r.fine_amount || 0; });
     var emps = Object.keys(E).map(function (k) { return E[k]; }).sort(function (a, b) { return (b.rdy + b.ins + b.vio) - (a.rdy + a.ins + a.vio); });
-    var items = I.d.items.map(function (x) { return { l: x[1], v: F.rdy.filter(function (r) { return r[x[0]] === 'غير مطابق'; }).length }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; });
+    var items = I.d.items.map(function (x) { return { l: x[1], v: iNokSum(F.rdy, x[0]) }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; });
     var amt = {}; F.vio.forEach(function (r) { var k = r.violation_type || '—'; amt[k] = (amt[k] || 0) + (+r.fine_amount || 0); });
     var th = function (a) { return '<tr>' + a.map(function (k) { return '<th>' + esc(it(k)) + '</th>'; }).join('') + '</tr>'; };
     var vioRows = F.vio.slice().sort(function (a, b) { return String(a.start_time).localeCompare(String(b.start_time)); }).map(function (r) {
       return '<tr><td>' + iTime(r.start_time) + '</td><td><b class="ltr" style="color:var(--accent-text)">' + esc(r.case_id) + '</b></td><td>' + esc(tr(r.violation_type)) + '</td><td class="num">' + iMoney(r.fine_amount) + '</td><td class="num">' + esc(r.violation_no) + '</td><td>' + (r.at_station ? esc(it('station') + ' ' + tr(r.station)) : '<span class="ltr">' + esc(r.bus_no) + (r.route ? ' / ' + esc(r.route) : '') + '</span>') + '</td><td>' + esc(iName(r)) + '</td><td>' + (r.police ? '🚨 <span class="ltr">' + esc(String(r.police_call_time).slice(11, 16)) + '</span>' : '—') + '</td></tr>'; }).join('');
-    var rdyRows = F.rdy.filter(function (r) { return +r.failed_count > 0; }).map(function (r) {
+    var rdyRows = iLive(F.rdy).filter(function (r) { return +r.failed_count > 0; }).map(function (r) {
       return '<tr><td>' + iTime(r.end_time || r.start_time) + '</td><td class="ltr">' + esc(r.bus_no) + '</td><td>' + esc(r.station ? tr(r.station) : it('bus_l')) + '</td><td class="tbad">' + esc(tr(r.failed_items)) + '</td><td>' + esc(iName(r)) + '</td><td>' + esc(r.notes) + '</td></tr>'; }).join('');
     var filt = [I.sh && it('shift') + ' ' + iShName(I.sh), I.emp && (document.getElementById('iEmp') || {}).selectedOptions && document.getElementById('iEmp').selectedOptions[0].text].filter(Boolean).join(' · ');
     return '<div class="toolbar noprint"><button type="button" class="btn primary sm" id="iPrint">' + icon('print') + it('print') + '</button></div>' +
       '<div class="card rrep"><div class="rrh"><div><b class="rlogo">MBCO</b><div class="muted">Modern Bus Company Limited</div></div><span class="tag b-acc">' + (one ? 'Daily' : 'Period') + ' · <span class="ltr">' + esc(period) + '</span></span></div>' +
       '<h2 class="rrt">' + it(one ? 'r_daily' : 'r_period') + '</h2><p class="muted rmeta">' + it('r_made') + ' <span class="ltr">' + esc(I.d.generated) + '</span>' + (filt ? ' · ' + esc(filt) : '') + '</p>' +
-      '<div class="kpis k6">' + rKpi(it('k_rdy'), F.rdy.length) + rKpi(it('k_ok'), K.ok + ' <small>' + iPct(K.ok, F.rdy.length) + '</small>', 'ok') + rKpi(it('k_ins'), F.ins.length) + rKpi(it('k_pax'), K.pax) +
+      '<div class="kpis k6">' + rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_ok'), K.ok + ' <small>' + iPct(K.ok, K.liveRdy) + '</small>', 'ok') + rKpi(it('k_ins'), K.nIns) + rKpi(it('k_pax'), K.pax) +
       rKpi(it('k_not'), K.noT + ' <small>' + iPct(K.noT, K.pax) + '</small>', K.noT ? 'warn' : '') + rKpi(it('k_vio'), F.vio.length, F.vio.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(K.fines)) + rKpi('🚨 ' + it('k_911'), K.police) + '</div>' +
       '<div class="row2 r2eq">' + iCard('🚏 ' + it('c_items'), iBars(items)) + iCard('📝 ' + it('c_type'), iBars(iCount(F.vio, function (r) { return r.violation_type || '—'; }), function (v, x) { return v + ' <span class="muted">· ' + iMoney(amt[x.l]) + '</span>'; }, 19)) + '</div>' +
       '<div class="row2 r2eq">' + iCard('🎫 ' + it('c_route'), iBars(iRouteRate(F.ins), function (v) { return v + '%'; }, 13)) + iCard(it('k_cov'), iBars(F.cov.reduce(function (a, r) { var k = r.station || '—', x = a.filter(function (y) { return y.l === k; })[0]; if (!x) a.push(x = { l: k, v: 0 }); x.v += +r.duration_min || 0; return a; }, []), iDur)) + '</div>' +
@@ -3937,6 +3966,7 @@
       workDays: 'أيام العمل', insp: 'فحوصات', stnI: 'فحوصات المحطات', enfI: 'فحوصات التذاكر', vio: 'مخالفات', fines: 'قيمة المخالفات', ops: 'نقاط الإنتاجية', perDay: 'في اليوم', target: 'الهدف',
       cdcN: 'بلاغات CDC', arrOk: 'وصول بالهدف', arrAvg: 'متوسط الوصول', present: 'حضور', absent: 'غياب', late: 'تأخير/استئذان', exTitle: 'خارج التقييم: أرقام تحتاج مراجعة', exUnk: 'أرقام مو موجودة في قائمة الموظفين', exUnkH: 'غالباً رقم مكتوب غلط، أو يوزر تجريبي، أو حساب بدون رقم وظيفي في نظام البلاغات. صحّح الرقم في سجل النظام أو في KpiHistory وتنضاف للموظف الصحيح.', exAdm: 'الفريق الإداري', exAdmH: 'مسجّلين ADM لكن ما ينطبق عليهم التقييم.', leave: 'أيام الإجازة', sickN: 'منها {n} عذر طبي (يأثر جزئياً)', lvEx: 'مستبعدة من التقييم', sar: 'ريال', min: 'د', day: 'يوم',
       bandA: 'ممتاز', bandB: 'جيد جداً', bandC: 'جيد', bandD: 'يحتاج تحسين', noData: 'لا توجد بيانات', w: 'الوزن',
+      expD: 'متوسط فريقه بالفيز', phN: 'الإنتاجية حسب الفيز: كل يوم عمل يُقارن بمتوسط فريقه في الفيز اللي كان شغال فيه، والمتوسط = {s} (جيد جداً). المتوسطات:', phS: 'المحطات', phE: 'التذاكر', phM: 'يدوي', arcN: 'يشمل أرشيف 2026 قبل البوت',
       formula: 'الإنتاجية = (الفحوصات {vio}+ المخالفات × {eq}) ÷ (أيام العمل × {t}) · CDC = الوصول خلال {m} د · الإجازة مستبعدة إلا العذر الطبي: يحسب على الحضور بوزن {sw} · المعيار بدون بيانات يُستبعد ويتوزع وزنه.', formulaS: 'الإنتاجية = فحوصات المحطات ÷ (أيام العمل × {t}) · الحضور = حاضر ÷ (حاضر + غائب + العذر الطبي × {sw}) · الإجازة مستبعدة إلا العذر الطبي: يحسب على الحضور بوزن {sw} · المعيار بدون بيانات يُستبعد ويتوزع وزنه.', vioPart: '',
       gen: 'أُنشئ', by: 'أعدّه', period: 'الفترة', hist: 'يشمل السجل التاريخي', choose: 'اختر موظفاً من الترتيب', n: 'موظف', open: 'التقرير',
       SUP: 'المشرفين', SUP1: 'مشرف', ADM: 'الفريق الإداري', rate: 'تقييم المسؤول', tabRank: 'الترتيب', tabNotes: 'الملاحظات', tabRate: 'التقييم الشهري',
@@ -3959,6 +3989,7 @@
       workDays: 'Work days', insp: 'Inspections', stnI: 'Station inspections', enfI: 'Ticket inspections', vio: 'Violations', fines: 'Fines value', ops: 'Productivity points', perDay: 'per day', target: 'Target',
       cdcN: 'CDC cases', arrOk: 'Arrived on target', arrAvg: 'Avg. arrival', present: 'Present', absent: 'Absent', late: 'Late/exit', exTitle: 'Not scored: IDs to review', exUnk: 'IDs not in the employee list', exUnkH: 'Usually a mistyped ID, a test user, or a CDC account without an employee ID. Fix the ID in the source system or KpiHistory and it moves to the right employee.', exAdm: 'Admin team', exAdmH: 'Registered as ADM but not scored.', leave: 'Leave days', sickN: '{n} medical (partial effect)', lvEx: 'excluded from the score', sar: 'SAR', min: 'min', day: 'days',
       bandA: 'Excellent', bandB: 'Very good', bandC: 'Good', bandD: 'Needs improvement', noData: 'No data', w: 'Weight',
+      expD: 'team phase average', phN: 'Productivity by phase: each work day is compared with the team average of the phase in force that day; the average scores {s} (very good). Averages:', phS: 'Stations', phE: 'Tickets', phM: 'manual', arcN: 'includes the 2026 archive before the bot',
       formula: 'Productivity = (inspections {vio}+ violations × {eq}) ÷ (work days × {t}) · CDC = arrival within {m} min · leave is excluded except medical excuses, which count against attendance at weight {sw} · criteria without data are excluded and their weight redistributed.', formulaS: 'Productivity = station inspections ÷ (work days × {t}) · Attendance = present ÷ (present + absent + medical × {sw}) · leave is excluded except medical excuses, which count against attendance at weight {sw} · criteria without data are excluded and their weight redistributed.', vioPart: '',
       gen: 'Generated', by: 'Prepared by', period: 'Period', hist: 'includes historical records', choose: 'Pick an employee from the ranking', n: 'employees', open: 'Report',
       SUP: 'Supervisors', SUP1: 'Supervisor', ADM: 'Admin team', rate: 'Manager rating', tabRank: 'Ranking', tabNotes: 'Notes', tabRate: 'Monthly rating',
@@ -4044,6 +4075,15 @@
     // فريق محدد ← معاييره بس · كل الفرق ← أي معيار له وزن عند أي فريق
     return all.filter(function (k) { return team ? on(k, team) : ['ENF', 'STN', 'SUP', 'ADM'].some(function (t) { return on(k, t); }); });
   }
+  /* 2.12: الفيزات ومتوسط كل فريق */
+  function kpPhaseNote(D) {
+    var P = D && D.phases; if (!P || !P.list || !P.list.length) return '';
+    var T = P.targets || {};
+    return '<p class="muted rmeta">' + esc(kp('phN', { s: P.avgScore })) + ' ' + P.list.map(function (ph) {
+      var t = T[ph.p] || {}, f = function (x) { return x ? x.avg !== undefined ? (x.manual || x.avg) + (x.manual ? ' (' + kp('phM') + ')' : '') : x.manual || '—' : '—'; };
+      return '<b>' + esc(ph.p) + '</b> <span class="ltr">(' + esc(ph.from) + ')</span>: ' + kp('phS') + ' ' + f(t.STN) + ' · ' + kp('phE') + ' ' + f(t.ENF);
+    }).join(' | ') + '</p>';
+  }
   function kpCols(S) { return [['pos', '#'], ['name', 'emp'], ['team', 'team'], ['overall', 'overall']].concat(kpSc(S, st.kpi && st.kpi.team).map(function (k) { return ['scores.' + k, k]; })).concat([['raw.workDays', 'workDays'], ['raw.perDay', 'perDay'], ['raw.vio', 'vio'], ['raw.arrAvg', 'arrAvg']]); }
   function kpScoreCell(v) { if (v === null || v === undefined) return '<span class="muted">—</span>'; return '<span class="kpsc" style="--c:' + KP_COL[kpBand(v)] + '">' + v + '</span>'; }
   function kpRankView() {
@@ -4061,7 +4101,7 @@
           '<td class="num">' + r.raw.workDays + '</td><td class="num">' + (r.raw.perDay === null ? '—' : r.raw.perDay) + '</td><td class="num">' + (r.team === 'ENF' ? r.raw.vio : '—') + '</td><td class="num">' + (r.raw.arrAvg === null ? '—' : r.raw.arrAvg + ' ' + kp('min')) + '</td>' +
           '<td><button type="button" class="btn sm ghost">' + kp('open') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="' + (KP_RCOLS.length + 1) + '" class="empty">' + t('no_rows') + '</td></tr>') +
-      '</tbody></table></div><p class="muted rmeta">' + esc(kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp('hist') : '') + '</p>' + kpExcluded(D.excluded);
+      '</tbody></table></div><p class="muted rmeta">' + esc(kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp(D.archive ? 'arcN' : 'hist') : '') + '</p>' + kpPhaseNote(D) + kpExcluded(D.excluded);
   }
   function kpExcluded(X) {
     if (!X || (!X.adm.length && !X.unknown.length)) return '';
@@ -4135,7 +4175,7 @@
       (R.present || R.absent ? fact(kp('present') + ' / ' + kp('absent'), R.present + ' / ' + R.absent, R.late ? kp('late') + ' ' + R.late : '') : '') +
       (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : '') : '') + (isA ? '' :
       (p.team === 'STN' ? fact(kp('stnI'), R.stn) : fact(kp('enfI'), R.enf) + fact(kp('vio'), R.vio, R.fines ? R.fines.toLocaleString('en-US') + ' ' + kp('sar') : '')) +
-      fact(kp('ops') + ' / ' + kp('perDay'), R.perDay === null ? '—' : R.perDay, kp('target') + ' ' + S.target) +
+      fact(kp('ops') + ' / ' + kp('perDay'), R.perDay === null ? '—' : R.perDay, R.expected !== null && R.expected !== undefined && R.workDays ? kp('expD') + ' ' + Math.round(R.expected / R.workDays * 10) / 10 : kp('target') + ' ' + S.target) +
       (p.team === 'ENF' ? fact(kp('cdcN'), R.cdc, R.arrN ? kp('arrOk') + ' ' + R.arrOk + '/' + R.arrN + ' · ' + kp('arrAvg') + ' ' + R.arrAvg + ' ' + kp('min') : '') : '') +
       (R.present || R.absent ? fact(kp('present') + ' / ' + kp('absent'), R.present + ' / ' + R.absent, R.late ? kp('late') + ' ' + R.late : '') : '') +
       (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : ''));

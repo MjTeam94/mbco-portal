@@ -318,6 +318,39 @@ window.MBCO_DEMO = (function () {
   }
 
   /* الفحص والمخالفات (v2.1): ثلاث مجموعات + التغطية + مؤشرات الموظفين بنفس شكل insKpi_ في الـ Hub */
+  /* 2.12: البوت بدأ قبل 20 يوم، وقبله أرشيف 2026 (ملخص يومي لكل مفتش). موظف واحد = لين 400 يوم */
+  function insDemoArc(p) {
+    var T = opDay(), to = p.to || T, from = p.from || to, emp = String(p.emp || ''), clamped = false;
+    var span = function (a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); };
+    if (span(from, to) > (emp ? 400 : 92)) { from = add(to, emp ? -400 : -92); clamped = true; }
+    var liveFrom = add(T, -20), D = insDemo(from > liveFrom ? from : liveFrom, to);
+    if (to < liveFrom) { D.rdy = []; D.ins = []; D.vio = []; D.cov = []; }
+    D.from = from;
+    var PH = [['2026-01-01', '1'], ['2026-06-10', '2'], ['2026-07-15', '3'], ['2026-10-28', '4']], ph = function (d) { var x = ''; PH.forEach(function (q) { if (q[0] <= d) x = q[1]; }); return x; };
+    var E = [['10090', 'سامي الهوساوي', 'ENF'], ['10675', 'عماد برناوي', 'ENF'], ['10171', 'سليمان الحازمي', 'ENF'], ['10093', 'أنور اللحياني', 'STN'], ['12162', 'بديع ساعاتي', 'STN'], ['10546', 'صقر المجنوني', 'STN']];
+    var seed = 11, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }, k = 0;
+    var arcTo = to < add(liveFrom, -1) ? to : add(liveFrom, -1);
+    for (var d = from; d <= arcTo; d = add(d, 1)) {
+      E.forEach(function (e) {
+        if (emp && e[0] !== emp) return; if (rnd() < 0.25) return;
+        var P = ph(d), stn = e[2] === 'STN', n = Math.round((stn ? 26 : P === '1' ? 15 : 22) + rnd() * 8), id = 'ARC-' + e[2] + '-' + ('0000' + (++k)).slice(-5);
+        var base = { arc: 1, case_id: id, status: 'مغلقة', shift_date: d, shift: '', team: e[2], emp_id: e[0], emp_name: e[1], start_time: '', end_time: '', duration_min: 0, location_type: '', station: '', bus_no: '', route: '', entry_method: 'أرشيف', notes: 'أرشيف 2026', phase: P };
+        var rdyOn = P === '2' || P === '3' || (P === '4' && stn), tixOn = P === '1' || P === '3' || (P === '4' && !stn);
+        if (rdyOn) {
+          var r = Object.assign({}, base, { n: n, failed_count: '' }), f = [];
+          [['chk_cameras', 'الكاميرات'], ['chk_reader', 'قارئ التذاكر'], ['chk_clean', 'النظافة'], ['chk_uniform', 'زي السائق']].forEach(function (it) { var no = Math.floor(rnd() * 3); r['ok_' + it[0]] = n - no; r['nok_' + it[0]] = no; if (no) f.push(it[1] + ' ' + no); });
+          r.failed_items = f.join('، '); D.rdy.push(r);
+        }
+        if (tixOn) { var pax = Math.round(n * (6 + rnd() * 8)), noT = Math.floor(pax * rnd() * 0.05); D.ins.push(Object.assign({}, base, { n: n, source: 'أرشيف 2026', valid_tickets: pax - noT, no_tickets: noT, total_pax: pax, violations_count: 0 })); }
+        if (!stn && rnd() < 0.4) D.vio.push(Object.assign({}, base, { case_id: 'ARC-VIO-' + ('0000' + k).slice(-5), start_time: d + ' 1' + Math.floor(rnd() * 9) + ':15', location_type: 'حافلة', bus_no: 'MS' + (1000 + Math.floor(rnd() * 80)), route: String(1 + Math.floor(rnd() * 12)), violation_type: rnd() < .6 ? 'وضع القدم على المقعد' : 'عدم تقديم تذكرة صالحة', fine_amount: rnd() < .6 ? 100 : 200, violation_no: String(40000 + k), police: false, at_station: false, source: 'أرشيف 2026' }));
+      });
+    }
+    var mine = function (r) { return !emp || String(r.emp_id) === emp; };
+    ['rdy', 'ins', 'vio', 'cov'].forEach(function (x) { D[x] = D[x].filter(mine).sort(function (a, b) { var A = a.start_time || a.shift_date, B = b.start_time || b.shift_date; return String(B).localeCompare(String(A)); }); });
+    D.emp = emp; D.clamped = clamped; D.archive = { rows: k, cut: { stn: liveFrom, enf: liveFrom, vio: liveFrom, cdc: liveFrom } };
+    D.emps = E.map(function (e) { return { id: e[0], ar: e[1], en: '', team: e[2] }; });
+    return D;
+  }
   function insDemo(from, to) {
     var T = opDay(); to = to || T; from = from || to;
     var seed = 7; var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -659,9 +692,11 @@ window.MBCO_DEMO = (function () {
         case 'rstAct': return ok({});
         case 'carDash': return ok({ data: carDemo(p.from, p.to), canAct: true, me: { id: '10190', name: USER.name } });
         case 'carAct': return ok({ result: carDemoAct(p) });
-        case 'insDash': return ok({ data: insDemo(p.from, p.to) });
+        case 'insDash': return ok({ data: insDemoArc(p) });
         case 'cdcDash': return ok({ data: cdcDashDemo(p.from, p.to) });
-        case 'kpi': return ok({ data: kpiDemo(p.from, p.to, p.emp) });
+        case 'kpi': { var KD = kpiDemo(p.from, p.to, p.emp); KD.phases = { avgScore: 85, list: [{ from: '2026-01-01', p: '1' }, { from: '2026-06-10', p: '2' }, { from: '2026-07-15', p: '3' }, { from: '2026-10-28', p: '4' }],
+          targets: { '1': { STN: { avg: 28.8 }, ENF: { avg: 18.6 } }, '2': { STN: { avg: 26.2 }, ENF: { avg: 25.4 } }, '3': { STN: { avg: 27.3 }, ENF: { avg: 23.5 } }, '4': { STN: { avg: 25.7 }, ENF: { avg: 26.7 } } } };
+          KD.archive = { stn: add(opDay(), -20) }; return ok({ data: KD }); }
         case 'kpiPhoto': return ok({ data: KPI_AVATAR });
         case 'kpiNotes': return ok({ data: kpiNotesDemo() });
         case 'kpiNoteAdd': { kpnInit(); var tg = kpDemoPeople().filter(function (x) { return x.id === p.emp; })[0] || {}; KPN.push({ id: 'NT-' + (KPN.length + 1), created: opDay() + ' ' + new Date().toTimeString().slice(0, 5), d: p.date, emp: p.emp, name: tg.name, kind: p.kind, cat: p.cat, text: p.text, by: '10190', byName: USER.name, src: 'portal', status: 'معتمدة', decBy: USER.name, decNote: '' }); return ok({ note: { status: 'معتمدة' } }); }
