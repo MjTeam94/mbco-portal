@@ -4052,10 +4052,10 @@
     kpLoad(force);
   }
   function kpLoad(force) {
-    var K = st.kpi, ck = K.from + '|' + K.to + '|' + (K.view === 'emp' ? K.emp : '');
+    var K = st.kpi, wt = K.tab === 'teams', ck = K.from + '|' + K.to + '|' + (K.view === 'emp' && !wt ? K.emp : '') + (wt ? '|T' : '');
     if (K.d && K.key === ck && !force) return kpDraw();
     setSync(true);
-    return api('kpi', { from: K.from, to: K.to, emp: K.view === 'emp' ? K.emp : '', fresh: !!force }).then(function (j) {
+    return api('kpi', { from: K.from, to: K.to, emp: K.view === 'emp' && !wt ? K.emp : '', teams: wt, fresh: !!force }).then(function (j) {
       K.d = j.data; K.key = ck; addDict(K.d.dict); K.from = K.d.from; K.to = K.d.to;
       if (route() === 'people') kpDraw();
     }).catch(function (e) { var b = document.getElementById('kpiBody'); if (b && route() === 'people') failBox(b, e, function () { kpLoad(true); }); })
@@ -4066,6 +4066,7 @@
     kpTabs();
     if (K.tab === 'notes') return kpNotesLoad(false);
     if (K.tab === 'rate') return kpRateLoad(false);
+    if (K.tab === 'teams') return K.d.teams ? tmDraw() : kpLoad(false);
     b.innerHTML = K.view === 'emp' ? kpEmpView() : kpRankView();
     kpBind(b); kpFit();
     if (K.view === 'emp' && K.d.emp) kpPhoto(K.d.emp.profile.id);
@@ -4199,6 +4200,159 @@
     var bw = fact(kp(mon ? 'bwM' : 'bwD'), two ? '<span dir="ltr" style="display:inline-block">' + worst.overall + ' / ' + best.overall + '%</span>' : '—', two ? lab(best) + ' / ' + lab(worst) : '');
     return share + perDay + prodRank + cdcF + bw + rsF;
   }
+
+  /* ================= 2.18 أداء الفرق ================= */
+  var TMD = {
+    ar: { tab: 'أداء الفرق', title: 'تقرير أداء الفرق', co: 'شركة الحافلات الحديثة المحدودة', period: 'الفترة', lead: 'قائد الفريق', id: 'الرقم الوظيفي', team: 'الفريق', size: 'عدد الأعضاء', nlead: 'ما فيه قائد مسجّل (lead_level TL في الروستر)',
+      STN: 'فريق المحطات', ENF: 'فريق مفتشي التذاكر', cdc: 'حالات CDC', vio: 'المخالفات', ins: 'عمليات الفحص', insS: 'فحوصات الجاهزية', index: 'مؤشر الأداء العام', perDay: 'المتوسط اليومي للعضو', commit: 'الالتزام بالحضور',
+      ofShift: '{p}% من بلاغات الوردية ({n})', ofEnf: '{p}% من مخالفات التذاكر', ofIns: '{p}% من فحوصات القسم', fines: 'قيمتها {n} ريال', vsT: 'متوسط باقي الفرق {a}%', better: '{d}% أفضل من باقي الفرق', worse: '{d}% أقل من باقي الفرق', equal: 'مساوي لباقي الفرق',
+      parts: 'حضور {a} · أداء {b} · توازن {c}', members: 'أعضاء الفريق', name: 'الاسم', bal: 'التوازن', days: 'أيام', daily: 'يومي', share: 'من نصيبه', trend: 'أنشطة الفريق حسب الموظف', dist: 'توزيع الأنشطة', distS: 'توزيع الفحص بين الأعضاء',
+      sup: 'تقييم المشرف', supS: 'توازن الفريق {b}% · تعويض CDC {c}%', supS2: 'توازن الفريق {b}%', att: 'ملخص الحضور والانضباط', attN: 'مجموع ملاحظات الحضور', abs: 'غياب بدون عذر', sick: 'أعذار طبية', late: 'التأخيرات', exit: 'الاستئذانات',
+      top: 'أفضل 3 موظفين في الفريق', topS: 'من أداء الفريق', noTop: 'ما فيه أرقام كافية', rank: '{r} من {n}', thVio: 'المخالفات', thIns: 'الفحص', rankL: 'الترتيب بين {b}', STNs: 'فرق المحطات', ENFs: 'فرق التذاكر', insL: 'الفحص', vioL: 'المخالفات', cdcL: 'CDC', sb: 'احتياط', none: '—', pdf: 'PDF', dark: 'داكن', light: 'فاتح',
+      unas: '{n} موظف ما لهم وردية في الروستر خلال الفترة ← ما دخلوا أي فريق:', noTeams: 'ما فيه فرق بأعضاء في الفترة. تأكد من رموز الورديات في الروستر (default_shift).',
+      f1: 'النصيب = معدّل العضو اليومي ÷ معدّل الفريق · التوازن = 100 × (1 − تشتت نصيبه بين الأنواع) · المشرف = 60% توازن + 40% تعويض CDC · المؤشر = متوسط الالتزام وتقييم الأعضاء والتوازن',
+      f1s: 'نصيب العضو = متوسطه اليومي ÷ متوسط الفريق اليومي · التوازن = تقارب المتوسط اليومي بين الأعضاء · تقييم المشرف = التوازن · المؤشر العام = متوسط الالتزام وتقييم الأعضاء والتوازن',
+      night: 'الوردية الليلية: المخالفات ما تنحسب بالتوازن إلا لأصحاب يوزر المخالفات', gen: 'أُنشئ' },
+    en: { tab: 'Team performance', title: 'Team Performance Report', co: 'Modern Bus Company Limited', period: 'Period', lead: 'Team leader', id: 'Emp. ID', team: 'Team', size: 'Members', nlead: 'No leader set (lead_level TL in roster)',
+      STN: 'Stations Team', ENF: 'Enforcement Team', cdc: 'CDC cases', vio: 'Violations', ins: 'Inspections', insS: 'Readiness checks', index: 'Overall index', perDay: 'Daily avg / member', commit: 'Attendance commitment',
+      ofShift: '{p}% of shift cases ({n})', ofEnf: '{p}% of all violations', ofIns: '{p}% of section inspections', fines: 'worth {n} SAR', vsT: 'other teams avg {a}%', better: '{d}% better than other teams', worse: '{d}% below other teams', equal: 'equal to other teams',
+      parts: 'Att. {a} · Perf. {b} · Balance {c}', members: 'Team members', name: 'Name', bal: 'Bal.', days: 'Days', daily: 'Daily', share: 'vs share', trend: 'Team activity by employee', dist: 'Activity distribution', distS: 'Inspections by member',
+      sup: 'Supervisor rating', supS: 'team balance {b}% · CDC compensation {c}%', supS2: 'team balance {b}%', att: 'Attendance & discipline', attN: 'Attendance notes', abs: 'Unexcused absence', sick: 'Medical excuses', late: 'Late arrivals', exit: 'Permissions',
+      top: 'Top 3 in the team', topS: 'of team share', noTop: 'Not enough data', rank: '{r} of {n}', thVio: 'Vio.', thIns: 'Insp.', rankL: 'Rank', STNs: 'station teams', ENFs: 'enforcement teams', insL: 'Inspect.', vioL: 'Violations', cdcL: 'CDC', sb: 'Standby', none: '—', pdf: 'PDF', dark: 'Dark', light: 'Light',
+      unas: '{n} employees had no roster shift in this period and are not in any team:', noTeams: 'No teams with members in this period. Check roster shift codes (default_shift).',
+      f1: 'Share = member daily rate ÷ team rate · Balance = 100 × (1 − spread of shares across types) · Supervisor = 60% balance + 40% CDC compensation · Overall = avg of commitment, members\' KPI and balance',
+      f1s: 'Member share = daily avg ÷ team daily avg · Balance = how close members\' daily averages are · Supervisor = balance · Overall = avg of commitment, members\' KPI and balance',
+      night: 'Night shift: violations count in balance only for violation-app users', gen: 'Generated' }
+  };
+  function tm(k, v) { var L = TMD[st.lang === 'en' ? 'en' : 'ar'], s = k in L ? L[k] : (TMD.ar[k] || k); if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
+  var TM_C = { ins: '#d946ef', vio: '#f59e0b', cdc: '#22d3ee' };
+  function tmName(t) { return tm(t.base) + ' ' + t.tag; }
+  function tmFmt(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US'); }
+  function tmPeriod(from, to) {
+    var MN = st.lang === 'en' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    if (from.slice(0, 7) === to.slice(0, 7) && from.slice(8) === '01') return { big: MN[+from.slice(5, 7) - 1] + ' ' + from.slice(0, 4), sm: true };
+    if (from.slice(0, 4) === to.slice(0, 4) && from.slice(5) === '01-01') return { big: from.slice(0, 4), sm: false };
+    return { big: from.slice(0, 4) === to.slice(0, 4) ? from.slice(0, 4) : from.slice(0, 4) + '–' + to.slice(2, 4), sm: false };
+  }
+  function tmDraw() {
+    var K = st.kpi, b = document.getElementById('kpiBody'), X = K.d.teams; if (!b || !X) return;
+    var L = X.list || [];
+    if (!K.tmTheme) K.tmTheme = ls.get('mbco_tm_theme') || (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    if (!L.length) { b.innerHTML = '<div class="card"><p class="muted">' + esc(tm('noTeams')) + '</p></div>'; return; }
+    if (!K.tmSel || !L.some(function (t) { return t.key === K.tmSel; })) K.tmSel = (L.filter(function (t) { return t.rank === 1; })[0] || L[0]).key;
+    var t = L.filter(function (x) { return x.key === K.tmSel; })[0];
+    var chips = '<div class="tmbar noprint"><div class="ichips">' + L.map(function (x) {
+      return '<button type="button" class="ichip' + (x.key === K.tmSel ? ' on' : '') + '" data-tm="' + esc(x.key) + '">' + esc(tmName(x)) + (x.index !== null ? ' <b class="num">' + x.index + '%</b>' : '') + (x.rank === 1 && x.of > 1 ? ' 🏆' : '') + '</button>';
+    }).join('') + '</div><span class="sp"></span><div class="seg tmth"><button type="button" data-tmt="dark" class="' + (K.tmTheme === 'dark' ? 'on' : '') + '">' + tm('dark') + '</button><button type="button" data-tmt="light" class="' + (K.tmTheme === 'light' ? 'on' : '') + '">' + tm('light') + '</button></div>' +
+      '<button type="button" class="btn primary sm" id="tmPdf">' + icon('print') + tm('pdf') + '</button></div>';
+    var un = X.unassigned && X.unassigned.length ? '<div class="kpwarn noprint"><b>⚠️ ' + esc(tm('unas', { n: X.unassigned.length })) + '</b> ' + X.unassigned.map(function (u) { return esc(kpName(u)) + ' <span class="num">(' + esc(u.id) + ')</span>'; }).join(' · ') + '</div>' : '';
+    b.innerHTML = chips + un + '<div class="kpwrap"><div class="kpsheet tmsheet ' + K.tmTheme + '" id="tmSheet" dir="' + (st.lang === 'en' ? 'ltr' : 'rtl') + '">' + tmSheet(t, K.d) + '</div></div>';
+    b.querySelectorAll('[data-tm]').forEach(function (x) { x.onclick = function () { K.tmSel = x.getAttribute('data-tm'); tmDraw(); }; });
+    b.querySelectorAll('[data-tmt]').forEach(function (x) { x.onclick = function () { K.tmTheme = x.getAttribute('data-tmt'); ls.set('mbco_tm_theme', K.tmTheme); tmDraw(); }; });
+    document.getElementById('tmPdf').onclick = function () { kpPrintEl(document.getElementById('tmSheet'), 'MBCO_Team_' + t.tag + '_' + K.from + '_' + K.to); };
+    tmFit();
+    if (t.lead) tmPhoto(t.lead.id);
+  }
+  function tmFit() { var w = document.querySelector('.kpwrap'), s = document.getElementById('tmSheet'); if (!w || !s) return; var z = Math.min(1, (w.clientWidth - 2) / 1123); s.style.zoom = z < 1 ? z.toFixed(3) : ''; }
+  window.addEventListener('resize', function () { if (st.kpi && st.kpi.tab === 'teams') tmFit(); });
+  function tmPhoto(id) {
+    var K = st.kpi, put = function () { var el = document.getElementById('tmPhoto'); if (el && K.photos[id]) el.innerHTML = '<img src="' + K.photos[id] + '" alt="">'; };
+    if (K.photos[id] !== undefined) return put();
+    K.photos[id] = null;
+    api('kpiPhoto', { emp: id }).then(function (j) { K.photos[id] = j.data || ''; put(); }).catch(function () {});
+  }
+  function tmRing(v, color, size) {
+    var r = size / 2 - 7, C = 2 * Math.PI * r, p = v === null || v === undefined ? 0 : Math.max(0, Math.min(100, v));
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" style="stroke:var(--tm-track)" stroke-width="9"/>' +
+      '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')" style="filter:drop-shadow(0 0 5px ' + color + ')"/></svg>';
+  }
+  function tmIco(k, color) {
+    var P = { cdc: KP_ICON.cdc, vio: 'M12 3l10 18H2zM12 10v5M12 18h.01', ins: 'M9 3h6v3H9zM6 5h3M15 5h3v16H6V5M9 12l2 2 4-4M9 17h6', index: KP_ICON.overall, day: 'M4 20V14M9 20V10M14 20V6M19 20V3', att: KP_ICON.att };
+    return '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + (P[k] || P.index) + '"/></svg>';
+  }
+  function tmCard(k, color, val, sub, ring) {
+    return '<div class="tmk"><div class="tmkl">' + esc(tm(k === 'day' ? 'perDay' : k === 'att' ? 'commit' : k)) + '</div><div class="tmkm"><div class="tmkr">' + tmRing(ring === undefined ? 100 : ring, color, 66) + '<span>' + tmIco(k, color) + '</span></div><b class="num' + (String(val).length > 5 ? ' xs' : String(val).length > 4 ? ' s' : '') + '">' + val + '</b></div><small>' + sub + '</small></div>';
+  }
+  function tmLine(M, isE) {
+    var W = 560, H = 196, pl = 40, pr = 14, pt = 14, pb = 34, ks = isE ? ['ins', 'vio', 'cdc'] : ['ins'];
+    var mx = 1; M.forEach(function (m) { ks.forEach(function (k) { mx = Math.max(mx, m[k]); }); });
+    var step = Math.pow(10, Math.floor(Math.log10(mx))), top = Math.ceil(mx / step) * step; if (top / step <= 2) step /= 2; if (top < 4) top = 4;
+    var x = function (i) { return pl + (M.length > 1 ? i * (W - pl - pr) / (M.length - 1) : (W - pl - pr) / 2); }, y = function (v) { return pt + (1 - v / top) * (H - pt - pb); };
+    var g = ''; for (var v = 0; v <= top + 1e-9; v += step) g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--tm-grid)" stroke-dasharray="3 4"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" style="fill:var(--tm-mut)" font-size="10" text-anchor="end">' + Math.round(v) + '</text>';
+    var lines = ks.map(function (k) {
+      var d = M.map(function (m, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(m[k]).toFixed(1); }).join(' ');
+      return '<path d="' + d + '" fill="none" stroke="' + TM_C[k] + '" stroke-width="2.6" style="filter:drop-shadow(0 0 4px ' + TM_C[k] + ')"/>' + M.map(function (m, i) { return '<circle cx="' + x(i) + '" cy="' + y(m[k]) + '" r="3.6" style="fill:var(--tm-bg2)" stroke="' + TM_C[k] + '" stroke-width="2.2"/>'; }).join('');
+    }).join('');
+    var lab = M.map(function (m, i) { return '<text x="' + x(i) + '" y="' + (H - pb + 15) + '" style="fill:var(--tm-ink)" font-size="10" font-weight="700" text-anchor="middle">' + esc(m.id) + '</text>'; }).join('');
+    var leg = '<div class="tmleg">' + ks.map(function (k) { return '<span><i style="background:' + TM_C[k] + '"></i>' + esc(tm(k === 'ins' && !isE ? 'insS' : k)) + '</span>'; }).join('') + '</div>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="tmline" preserveAspectRatio="none">' + g + lines + lab + '</svg>' + leg;
+  }
+  function tmDonut(parts, center) {
+    var tot = parts.reduce(function (a, p) { return a + p.v; }, 0) || 1, R = 64, r = 36, cx = 76, cy = 76, a0 = -Math.PI / 2, seg = '';
+    parts.forEach(function (p) {
+      if (!p.v) return;
+      var a1 = a0 + p.v / tot * Math.PI * 2, la = a1 - a0 > Math.PI ? 1 : 0, P = function (rr, a) { return (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); };
+      seg += p.v === tot ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + r) / 2 + '" fill="none" stroke="' + p.c + '" stroke-width="' + (R - r) + '"/>' :
+        '<path d="M' + P(R, a0) + ' A' + R + ' ' + R + ' 0 ' + la + ' 1 ' + P(R, a1) + ' L' + P(r, a1) + ' A' + r + ' ' + r + ' 0 ' + la + ' 0 ' + P(r, a0) + ' Z" fill="' + p.c + '" style="stroke:var(--tm-bg2)" stroke-width="2"/>';
+      var am = (a0 + a1) / 2; if (p.v / tot > .07) seg += '<text x="' + (cx + (R + r) / 2 * Math.cos(am)) + '" y="' + (cy + (R + r) / 2 * Math.sin(am) + 4) + '" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle">' + Math.round(p.v / tot * 100) + '%</text>';
+      a0 = a1;
+    });
+    return '<svg viewBox="0 0 152 152" width="134" height="134">' + seg + '<text x="76" y="83" style="fill:var(--tm-ink)" font-size="19" font-weight="800" text-anchor="middle">' + center + '</text></svg>';
+  }
+  function tmMedal(n) {
+    var c = [['#fde68a', '#d4a017'], ['#e5e7eb', '#9ca3af'], ['#f3c09b', '#b8692e']][n - 1];
+    return '<svg viewBox="0 0 40 40" width="38" height="38"><path d="M12 2l4 10M28 2l-4 10" stroke="' + c[1] + '" stroke-width="4"/><circle cx="20" cy="24" r="13" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="3"/><text x="20" y="29.5" font-size="15" font-weight="900" text-anchor="middle" fill="#3b2a00">' + n + '</text></svg>';
+  }
+  function tmSheet(t, D) {
+    var K = st.kpi, isE = t.base === 'ENF', M = t.members, per = tmPeriod(D.from, D.to), lead = t.lead;
+    var vs = t.vsOthers === null || t.vsOthers === undefined ? '' : t.vsOthers > 0.05 ? '<span class="tmup">▲ ' + esc(tm('better', { d: t.vsOthers })) + '</span>' : t.vsOthers < -0.05 ? '<span class="tmdn">▼ ' + esc(tm('worse', { d: Math.abs(t.vsOthers) })) + '</span>' : esc(tm('equal'));
+    var head = '<div class="kphead tmhead"><div class="kpyear' + (per.sm ? ' sm' : '') + '">' + esc(per.big) + '</div>' +
+      '<div class="kpht tmht"><h1>' + esc(tm('title')) + '</h1><p>' + esc(tmName(t)) + ' · ' + esc(tm('period')) + ' <span class="ltr">' + esc(D.from) + ' → ' + esc(D.to) + '</span></p></div>' +
+      '<div class="kplogo tmlogo"><b>MBCO</b><span>' + esc(tm('co')) + '</span></div></div>';
+    var prof = '<div class="kpcard kpprof tmprof"><div class="kpphoto" id="tmPhoto">' + (lead && K.photos[lead.id] ? '<img src="' + K.photos[lead.id] + '" alt="">' : '<span>' + esc(lead ? kpName(lead).slice(0, 1) : '?') + '</span>') + '</div><div class="kpinfo">' +
+      '<h2>' + esc(lead ? kpName(lead) : tm('none')) + '</h2><div class="kprole">' + esc(lead ? tm('lead') : tm('nlead')) + '</div>' +
+      '<div class="kpline2"><span>' + esc(tm('id')) + '</span><b class="num">' + esc(lead ? lead.id : '—') + '</b></div>' +
+      '<div class="kpline2"><span>' + esc(tm('team')) + '</span><b>' + esc(tmName(t)) + '</b></div>' +
+      '<div class="kpline2"><span>' + esc(tm('size')) + '</span><b class="num">' + t.size + '</b></div>' +
+      (t.rank ? '<div class="kpline2"><span>' + esc(tm('rankL', { b: tm(t.base + 's') })) + '</span><b>' + esc(tm('rank', { r: t.rank, n: t.of })) + '</b></div>' : '') + '</div></div>';
+    var idxSub = '<span>' + esc(tm('parts', { a: tmFmt(t.att.commit), b: tmFmt(t.perf), c: tmFmt(t.balance) })) + '</span>' + (t.othersAvg !== null && t.othersAvg !== undefined ? '<span>' + esc(tm('vsT', { a: t.othersAvg })) + '</span><span>' + vs + '</span>' : '');
+    var cards = isE ? tmCard('cdc', TM_C.cdc, tmFmt(t.tot.cdc), t.pct.cdc !== null ? esc(tm('ofShift', { p: t.pct.cdc, n: tmFmt(t.pct.cdcShift) })) : '', t.pct.cdc) +
+      tmCard('vio', TM_C.vio, tmFmt(t.tot.vio), (t.pct.vio !== null ? esc(tm('ofEnf', { p: t.pct.vio })) : '') + (t.tot.fines ? '<br>' + esc(tm('fines', { n: tmFmt(t.tot.fines) })) : ''), t.pct.vio === null ? 0 : Math.min(100, t.pct.vio * 3)) +
+      tmCard('ins', TM_C.ins, tmFmt(t.tot.ins), t.pct.ins !== null ? esc(tm('ofIns', { p: t.pct.ins })) : '', t.pct.ins === null ? 0 : Math.min(100, t.pct.ins * 3))
+      : tmCard('ins', TM_C.ins, tmFmt(t.tot.ins), t.pct.ins !== null ? esc(tm('ofIns', { p: t.pct.ins })) : '', t.pct.ins === null ? 0 : Math.min(100, t.pct.ins * 3)) +
+      tmCard('day', TM_C.cdc, tmFmt(t.perDay), '', 100) + tmCard('att', '#22c55e', t.att.commit === null ? '—' : t.att.commit + '%', '', t.att.commit);
+    var col = t.index === null ? '#666' : KP_COL[kpBand(t.index)];
+    var idx = '<div class="tmk tmidx"><div class="tmkl">' + esc(tm('index')) + '</div><div class="tmkm"><div class="tmkr">' + tmRing(t.index, col, 66) + '<span>' + tmIco('index', col) + '</span></div><b class="num">' + (t.index === null ? '—' : t.index + '%') + '</b></div><small>' + idxSub + '</small></div>';
+    var rows = M.map(function (m) {
+      return '<tr><td class="tmnm">' + esc(kpName(m)) + (m.sb ? ' <em>' + esc(tm('sb')) + '</em>' : '') + '</td><td class="num">' + esc(m.id) + '</td>' +
+        (isE ? '<td class="num">' + m.vio + '</td><td class="num">' + m.cdc + '</td><td class="num">' + m.ins + '</td><td class="num"><b style="color:' + (m.balance === null ? 'inherit' : KP_COL[kpBand(m.balance)]) + '">' + tmFmt(m.balance) + (m.balance === null ? '' : '%') + '</b></td>'
+          : '<td class="num">' + m.ins + '</td><td class="num">' + m.work + '</td><td class="num">' + tmFmt(m.perDay) + '</td><td class="num"><b>' + tmFmt(m.perf) + (m.perf === null ? '' : '%') + '</b></td>') + '</tr>';
+    }).join('');
+    var mem = '<div class="kpcard tmmem' + (M.length > 9 ? ' dense' : '') + '"><div class="kpct big"><i></i>' + esc(tm('members')) + ' <span class="num">(' + M.length + ')</span></div><table><thead><tr><th>' + esc(tm('name')) + '</th><th>' + esc(tm('id')) + '</th>' +
+      (isE ? '<th>' + esc(tm('thVio')) + '</th><th>CDC</th><th>' + esc(tm('thIns')) + '</th><th>' + esc(tm('bal')) + '</th>' : '<th>' + esc(tm('insS')) + '</th><th>' + esc(tm('days')) + '</th><th>' + esc(tm('daily')) + '</th><th>' + esc(tm('share')) + '</th>') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    var chart = '<div class="kpcard tmchart"><div class="kpct big"><i></i>' + esc(tm('trend')) + '</div>' + tmLine(M, isE) + '</div>';
+    var parts = isE ? [{ k: 'ins', v: t.tot.ins, c: TM_C.ins }, { k: 'vio', v: t.tot.vio, c: TM_C.vio }, { k: 'cdc', v: t.tot.cdc, c: TM_C.cdc }]
+      : M.slice(0, 8).map(function (m, i) { return { k: m.id, v: m.ins, c: ['#d946ef', '#a855f7', '#22d3ee', '#f59e0b', '#22c55e', '#3b82f6', '#ec4899', '#14b8a6'][i] }; });
+    var ptot = parts.reduce(function (a, p) { return a + p.v; }, 0) || 1;
+    var sc = t.supScore === null ? '#666' : KP_COL[kpBand(t.supScore)];
+    var dist = '<div class="kpcard tmdist"><div class="kpct big"><i></i>' + esc(tm(isE ? 'dist' : 'distS')) + '</div><div class="tmdon">' + tmDonut(parts, '<tspan>' + tmFmt(ptot === 1 && !parts.some(function (p) { return p.v; }) ? 0 : ptot) + '</tspan>') +
+      '<div class="tmlgd">' + parts.map(function (p) { return '<div><i style="background:' + p.c + '"></i><span>' + esc(isE ? tm(p.k + 'L') : p.k) + '</span><b class="num">' + tmFmt(p.v) + '</b><em class="num">' + Math.round(p.v / ptot * 100) + '%</em></div>'; }).join('') + '</div></div>' +
+      '<div class="tmsup"><div><b>' + esc(tm('sup')) + '</b><small>' + esc(t.comp !== null && t.comp !== undefined ? tm('supS', { b: tmFmt(t.balance), c: t.comp }) : tm('supS2', { b: tmFmt(t.balance) })) + '</small></div><div class="tmbar2"><i style="width:' + (t.supScore || 0) + '%;background:' + sc + '"></i></div><b class="num" style="color:' + sc + '">' + (t.supScore === null ? '—' : t.supScore + '%') + '</b></div></div>';
+    var A = t.att, tile = function (ic, l, v, hi) { return '<div class="tmat' + (hi ? ' hi' : '') + '"><span>' + ic + '</span><div>' + esc(l) + '</div><b class="num">' + v + '</b></div>'; };
+    var ics = { n: '📋', a: '⊗', s: '🩺', l: '⏱', e: '⇄', c: '👥' };
+    var att = '<div class="kpcard tmatt"><div class="kpct big"><i></i>' + esc(tm('att')) + '</div><div class="tmats">' +
+      tile(ics.n, tm('attN'), A.notes) + tile(ics.a, tm('abs'), A.absent) + tile(ics.s, tm('sick'), A.sick) + tile(ics.l, tm('late'), A.late) + tile(ics.e, tm('exit'), A.exit) + tile(ics.c, tm('commit'), A.commit === null ? '—' : A.commit + '%', true) + '</div></div>';
+    var top = '<div class="kpcard tmtop"><div class="kpct big"><i></i>🏆 ' + esc(tm('top')) + '</div>' + (t.top.length ? t.top.map(function (m, i) {
+      return '<div class="tmtr">' + tmMedal(i + 1) + '<b class="tmtn">' + esc(kpName(m)) + '</b><span class="num tmid">' + esc(m.id) + '</span><span class="num tmpc">' + m.perf + '%</span></div>';
+    }).join('') + '<div class="tmtopS">' + esc(tm('topS')) + '</div>' : '<p class="kpnote">' + esc(tm('noTop')) + '</p>') + '</div>';
+    var night = X_night(t) ? ' · ' + esc(tm('night')) : '';
+    return head + '<div class="tmr1">' + prof + '<div class="tmks">' + cards + idx + '</div></div>' +
+      '<div class="tmr2">' + mem + chart + dist + '</div>' +
+      '<div class="tmr3">' + att + top + '<div class="kpbanner"><img src="kpi-banner.jpg" alt=""></div></div>' +
+      '<div class="kpfoot"><span>' + esc(tm(isE ? 'f1' : 'f1s')) + night + '</span><span>' + esc(tm('gen')) + ' <span class="ltr">' + esc(D.generated || '') + '</span></span></div>';
+  }
+  function X_night(t) { var X = st.kpi.d.teams || {}; return (X.noVio || []).indexOf(t.key) >= 0; }
+
   /* 2.15: موظف منقول بين الفرق ← كل فترة تتقيّم بفريقها */
   function kpMoveTag(E) {
     var g = E.segs; if (!g || g.length < 2) return '';
@@ -4259,12 +4413,13 @@
   }
   window.addEventListener('resize', function () { if (st.kpi && st.kpi.view === 'emp') kpFit(); });
   /* PDF: نسخة من التقرير في حاوية مستقلة + A4 بالعرض لهذي الطباعة فقط (باقي تقارير البوابة تبقى بالطول) */
-  function kpPrint() {
-    var sh = document.getElementById('kpSheet'); if (!sh) return;
+  function kpPrint() { var E = st.kpi.d.emp; kpPrintEl(document.getElementById('kpSheet'), 'MBCO_KPI_' + (E ? E.profile.id : '') + '_' + st.kpi.from + '_' + st.kpi.to); }
+  function kpPrintEl(sh, name) {
+    if (!sh) return;
     var box = document.getElementById('kpPrint') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'kpPrint' }));
     box.innerHTML = ''; var c = sh.cloneNode(true); c.removeAttribute('id'); c.style.zoom = ''; box.appendChild(c);
     var pg = document.createElement('style'); pg.id = 'kpPage'; pg.textContent = '@page{size:A4 landscape;margin:0}'; document.head.appendChild(pg);
-    var t0 = document.title, E = st.kpi.d.emp; document.title = 'MBCO_KPI_' + (E ? E.profile.id : '') + '_' + st.kpi.from + '_' + st.kpi.to;
+    var t0 = document.title; document.title = name;
     document.body.classList.add('kpprint');
     var done = function () { document.body.classList.remove('kpprint'); pg.remove(); box.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
@@ -4504,7 +4659,7 @@
   /* ---------- 2.4: التبويبات + الملاحظات + التقييم الشهري ---------- */
   function kpTabs() {
     var K = st.kpi, el = document.getElementById('kTabs'); if (!el) return;
-    var me = (K.d && K.d.me) || {}, tabs = [['rank', kp('tabRank')]];
+    var me = (K.d && K.d.me) || {}, tabs = [['rank', kp('tabRank')], ['teams', tm('tab')]];
     if (me.note || me.approve) tabs.push(['notes', kp('tabNotes') + (me.pending ? ' <span class="kpbadge num">' + me.pending + '</span>' : '')]);
     if (me.rate || me.approve) tabs.push(['rate', kp('tabRate')]);
     if (tabs.length < 2) { el.innerHTML = ''; K.tab = 'rank'; return; }

@@ -510,6 +510,44 @@ window.MBCO_DEMO = (function () {
   }
 
   /* معايير الأداء KPI (v2.3): نفس شكل رد kpi_ في Kpi.gs ببيانات تجريبية */
+
+  /* 2.18 أداء الفرق (تجريبي): نفس منطق Teams.gs */
+  function teamsDemo(KD) {
+    var r1 = function (v) { return v === null || isNaN(v) ? null : Math.round(v * 10) / 10; }, seed = 7, rn = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    var defs = [['STN', '1', 'A'], ['STN', '2', 'B'], ['ENF', '1', 'D1'], ['ENF', '2', 'D2']], T = {};
+    var leads = { 'ENF|1': ['10090', 'سامي الهوساوي', 'Sami A. Alhawsawi'], 'ENF|2': ['10171', 'سليمان الحازمي', 'Sulaiman A. Alhazmi'], 'STN|1': ['10093', 'أنور اللحياني', 'Anwar M. Allahyani'], 'STN|2': ['10660', 'بديع ساعاتي', 'Badee Saati'] };
+    defs.forEach(function (d) { var L = leads[d[0] + '|' + d[1]]; T[d[0] + '|' + d[1]] = { key: d[0] + '|' + d[1], base: d[0], code: d[1], tag: d[2], lead: L ? { id: L[0], name: L[1], name_en: L[2] } : null, members: [] }; });
+    var i = { STN: 0, ENF: 0 };
+    KD.rank.forEach(function (r) {
+      if (r.team !== 'STN' && r.team !== 'ENF') return; if (T[r.team + '|1'].lead && T[r.team + '|1'].lead.id === r.id) return;
+      var code = String(i[r.team]++ % 2 + 1), R = r.raw, w = R.workDays || 1;
+      T[r.team + '|' + code].members.push({ id: r.id, name: r.name, name_en: r.name_en, work: w, cdc: r.team === 'ENF' ? Math.round(w * (0.5 + rn() * 2.5)) : 0, vio: R.vio || 0, ins: r.team === 'STN' ? R.stn : R.enf, fines: (R.vio || 0) * 200,
+        overall: r.overall, present: R.present, absent: R.absent, sick: Math.round(rn() * 2), leave: R.leave || 0, late: Math.round(rn() * 3), exit: Math.round(rn() * 2), noVio: false });
+    });
+    var L = Object.keys(T).map(function (k) { return T[k]; }), B = { STN: { ins: 0 }, ENF: { cdc: 0, vio: 0, ins: 0 } };
+    L.forEach(function (t) { t.members.forEach(function (m) { B[t.base].ins += m.ins; if (t.base === 'ENF') { B.ENF.cdc += m.cdc; B.ENF.vio += m.vio; } }); });
+    var bal = function (v) { if (v.length < 2) return v.length ? 100 : null; var m = v.reduce(function (a, x) { return a + x; }, 0) / v.length; if (!(m > 0)) return null; var sd = Math.sqrt(v.reduce(function (a, x) { return a + (x - m) * (x - m); }, 0) / v.length); return r1(Math.max(0, Math.min(100, (1 - sd / m) * 100))); };
+    L.forEach(function (t) {
+      var M = t.members, isE = t.base === 'ENF', types = isE ? ['cdc', 'vio', 'ins'] : ['ins'], sum = function (k) { return M.reduce(function (a, m) { return a + (m[k] || 0); }, 0); }, W = sum('work');
+      t.size = M.length; t.tot = { cdc: sum('cdc'), vio: sum('vio'), ins: sum('ins'), fines: sum('fines'), work: W };
+      var shiftN = isE ? Math.round(t.tot.cdc * 1.06) : 0;
+      t.pct = { cdc: isE ? r1(t.tot.cdc / shiftN * 100) : null, cdcShift: isE ? shiftN : null, vio: isE ? r1(t.tot.vio / B.ENF.vio * 100) : null, ins: r1(t.tot.ins / B[t.base].ins * 100) };
+      t.perDay = r1(t.tot.ins / W);
+      var rate = {}; types.forEach(function (k) { rate[k] = t.tot[k] / W; });
+      M.forEach(function (m) { var v = types.map(function (k) { return m[k] / m.work / rate[k]; }); m.share = {}; m.perf = r1(v.reduce(function (a, x) { return a + x; }, 0) / v.length * 100); m.balance = isE ? bal(v) : null; m.perDay = r1(m.ins / m.work); });
+      t.balance = isE ? r1(M.reduce(function (a, m) { return a + m.balance; }, 0) / M.length) : bal(M.map(function (m) { return m.perDay; }));
+      t.comp = isE ? r1(55 + rn() * 35) : null; t.supScore = isE ? r1(0.6 * t.balance + 0.4 * t.comp) : t.balance;
+      var a = { absent: sum('absent'), sick: sum('sick'), leave: sum('leave'), late: sum('late'), exit: sum('exit'), present: sum('present') };
+      a.notes = a.absent + a.sick + a.late + a.exit; a.commit = r1(a.present / (a.present + a.absent + a.sick * 0.5) * 100); t.att = a;
+      t.perf = r1(M.reduce(function (x, m) { return x + (m.overall || 0); }, 0) / M.length);
+      t.index = r1((a.commit + t.perf + t.balance) / 3);
+      t.top = M.slice().sort(function (x, y) { return y.perf - x.perf; }).slice(0, 3).map(function (m) { return { id: m.id, name: m.name, name_en: m.name_en, perf: m.perf }; });
+      M.sort(function (x, y) { return y.perf - x.perf; });
+    });
+    L.forEach(function (t) { var o = L.filter(function (x) { return x.base === t.base && x !== t; }), avg = o.reduce(function (a, x) { return a + x.index; }, 0) / (o.length || 1); t.othersAvg = r1(avg); t.vsOthers = r1((t.index - avg) / avg * 100); });
+    ['STN', 'ENF'].forEach(function (b) { L.filter(function (t) { return t.base === b; }).sort(function (x, y) { return y.index - x.index; }).forEach(function (t, i, A) { t.rank = i + 1; t.of = A.length; }); });
+    return { list: L, unassigned: [], cdcSh: {}, noVio: ['ENF|3'], vioUsers: ['11707'] };
+  }
   function kpiDemo(from, to, emp) {
     kpnInit();
     var T = opDay(); to = to || T; from = from || to.slice(0, 8) + '01';
@@ -700,7 +738,7 @@ window.MBCO_DEMO = (function () {
         case 'cdcDash': return ok({ data: cdcDashDemo(p.from, p.to) });
         case 'kpi': { var KD = kpiDemo(p.from, p.to, p.emp); KD.phases = { avgScore: 85, list: [{ from: '2026-01-01', p: '1' }, { from: '2026-06-10', p: '2' }, { from: '2026-07-15', p: '3' }, { from: '2026-10-28', p: '4' }],
           targets: { '1': { STN: { avg: 28.8 }, ENF: { avg: 18.6 } }, '2': { STN: { avg: 26.2 }, ENF: { avg: 25.4 } }, '3': { STN: { avg: 27.3 }, ENF: { avg: 23.5 } }, '4': { STN: { avg: 25.7 }, ENF: { avg: 26.7 } } } };
-          KD.archive = { stn: add(opDay(), -20) }; return ok({ data: KD }); }
+          KD.archive = { stn: add(opDay(), -20) }; if (p.teams) KD.teams = teamsDemo(KD); return ok({ data: KD }); }
         case 'kpiPhoto': return ok({ data: KPI_AVATAR });
         case 'kpiNotes': return ok({ data: kpiNotesDemo() });
         case 'kpiNoteAdd': { kpnInit(); var tg = kpDemoPeople().filter(function (x) { return x.id === p.emp; })[0] || {}; KPN.push({ id: 'NT-' + (KPN.length + 1), created: opDay() + ' ' + new Date().toTimeString().slice(0, 5), d: p.date, emp: p.emp, name: tg.name, kind: p.kind, cat: p.cat, text: p.text, by: '10190', byName: USER.name, src: 'portal', status: 'معتمدة', decBy: USER.name, decNote: '' }); return ok({ note: { status: 'معتمدة' } }); }
