@@ -3972,7 +3972,7 @@
       rank: 'الترتيب', profile: 'تقرير الموظف', week: 'هذا الأسبوع', month: 'هذا الشهر', pmonth: 'الشهر السابق', year: 'هذه السنة', custom: 'فترة مخصصة',
       from: 'من', to: 'إلى', all: 'كل الفرق', ENF: 'فريق التذاكر', STN: 'فريق المحطات', search: 'بحث بالاسم أو الرقم…', emp: 'الموظف', pdf: 'طباعة / حفظ PDF', xlsx: 'تصدير Excel', back: 'رجوع للترتيب',
       title: 'تقييم أداء الموظف', sub: 'ملخص معايير الأداء', overall: 'الأداء الكلي', att: 'الحضور', punc: 'الانضباط', prod: 'الإنتاجية', cdc: 'بلاغات CDC', notes: 'الملاحظات',
-      id: 'الرقم الوظيفي', jtitle: 'المسمى الوظيفي', team: 'القسم', hire: 'تاريخ التعيين', rankOf: 'الترتيب في الفريق', of: 'من', teamAvg: 'متوسط الفريق',
+      id: 'الرقم الوظيفي', jtitle: 'المسمى الوظيفي', team: 'القسم', hire: 'تاريخ التعيين', rankOf: 'الترتيب في الفريق', rankIn: 'الترتيب بين موظفي {t}', rankScore: 'درجة الترتيب', rankScoreS: 'موزونة بأيام العمل ({d})', rankFoot: 'الترتيب بدرجة الترتيب = (أيام العمل × الدرجة + {k} × متوسط الفريق) ÷ (أيام العمل + {k}) عشان الموظف قليل الأيام ما يقفز للصدارة، والدرجة المعروضة ما تتغير.', shareS: 'حصته من الفحوصات', shareV: 'حصته من المخالفات', shareSub: '{n} من {t}', perDayT: 'الإنتاجية اليومية', vsAvg: 'متوسط الفريق {a} · {d}', prodRank: 'ترتيبه بالإنتاجية', prodRankS: 'من {n} موظف', bwM: 'أفضل / أضعف شهر', bwD: 'أفضل / أضعف يوم', bestM: 'أفضل شهر', worstM: 'أضعف شهر', bestD: 'أفضل يوم', worstD: 'أضعف يوم', cdcRank: 'ترتيبه {r}/{n}', avgS: 'متوسط', movedS: '(من {d} · قبلها {t})', mvH: 'تحقق قبل النشر: {n} موظف شغلهم ما يطابق فريقهم', mvHh: 'في الفيز 4 كل فريق بمهمته، وهؤلاء أغلب أيامهم بمهمة الفريق الثاني. لو انتقلوا سجّلهم في تبويب KpiTeamMoves بالـ Hub، ولو كانوا تغطية مؤقتة تجاهل التنبيه.', mvHl: '{o} يوم بمهمة الفريق الثاني مقابل {w} يوم بمهمته · آخرها {d}', movedT: 'منقول بين الفرق: كل فترة تتقيّم بمعايير فريقها ومتوسطاته، والدرجة = متوسطها موزون بأيام العمل', attLine: 'الحضور', of: 'من', teamAvg: 'متوسط الفريق',
       byMonth: 'الأداء الكلي حسب الشهر', byDay: 'الأداء الكلي حسب اليوم', breakdown: 'توزيع الدرجة على المعايير', facts: 'الأرقام', notesT: 'ملاحظات المشرفين المعتمدة', notesSoon: 'تتفعّل مع رفع الملاحظات من البوت واعتمادها من الإدارة.', notesNone: 'لا توجد ملاحظات معتمدة في الفترة.', notesLater: 'تتفعّل لاحقاً عبر البوت.',
       workDays: 'أيام العمل', insp: 'فحوصات', stnI: 'فحوصات المحطات', enfI: 'فحوصات التذاكر', vio: 'مخالفات', fines: 'قيمة المخالفات', ops: 'نقاط الإنتاجية', perDay: 'في اليوم', target: 'الهدف',
       cdcN: 'بلاغات CDC', arrOk: 'وصول بالهدف', arrAvg: 'متوسط الوصول', present: 'حضور', absent: 'غياب', late: 'تأخير/استئذان', exTitle: 'خارج التقييم: أرقام تحتاج مراجعة', exUnk: 'أرقام مو موجودة في قائمة الموظفين', exUnkH: 'غالباً رقم مكتوب غلط، أو يوزر تجريبي، أو حساب بدون رقم وظيفي في نظام البلاغات. صحّح الرقم في سجل النظام أو في KpiHistory وتنضاف للموظف الصحيح.', exAdm: 'الفريق الإداري', exAdmH: 'مسجّلين ADM لكن ما ينطبق عليهم التقييم.', leave: 'أيام الإجازة', sickN: 'منها {n} عذر طبي (يأثر جزئياً)', lvEx: 'مستبعدة من التقييم', sar: 'ريال', min: 'د', day: 'يوم',
@@ -3995,7 +3995,7 @@
       rank: 'Ranking', profile: 'Employee report', week: 'This week', month: 'This month', pmonth: 'Last month', year: 'This year', custom: 'Custom',
       from: 'From', to: 'To', all: 'All teams', ENF: 'Tickets team', STN: 'Stations team', search: 'Search by name or ID…', emp: 'Employee', pdf: 'Print / save PDF', xlsx: 'Export Excel', back: 'Back to ranking',
       title: 'Employee Performance', sub: 'KPI summary', overall: 'Overall KPI', att: 'Attendance', punc: 'Punctuality', prod: 'Productivity', cdc: 'CDC response', notes: 'Notes',
-      id: 'Employee ID', jtitle: 'Job title', team: 'Division', hire: 'Hiring date', rankOf: 'Team rank', of: 'of', teamAvg: 'Team average',
+      id: 'Employee ID', jtitle: 'Job title', team: 'Division', hire: 'Hiring date', rankOf: 'Team rank', rankIn: 'Rank among {t}', rankScore: 'Ranking score', rankScoreS: 'balanced by work days ({d} days)', rankFoot: 'Ranked by ranking score = (work days × score + {k} × team average) ÷ (work days + {k}), so a few strong days cannot jump to the top; the shown score is unchanged.', shareS: 'Share of team inspections', shareV: 'Share of team violations', shareSub: '{n} of {t}', perDayT: 'Daily productivity', vsAvg: 'team phase average {a} · {d}', prodRank: 'Productivity rank', prodRankS: 'among {n} team members', bwM: 'Best / weakest month', bwD: 'Best / weakest day', bestM: 'Best month', worstM: 'Weakest month', bestD: 'Best day', worstD: 'Weakest day', cdcRank: 'rank {r}/{n}', avgS: 'avg', movedS: '(since {d} · before: {t})', mvH: 'Check before publishing: {n} employees whose work does not match their team', mvHh: 'In phase 4 each team does its own task, and these spent most days on the other team\'s task. If they moved, add them to the KpiTeamMoves tab in the Hub; if it was temporary cover, ignore this.', mvHl: '{o} days on the other team\'s task vs {w} on their own · last {d}', movedT: 'Moved between teams: each period is scored on its own team criteria and averages, weighted by work days', attLine: 'Attendance', of: 'of', teamAvg: 'Team average',
       byMonth: 'Overall KPI by month', byDay: 'Overall KPI by day', breakdown: 'KPI breakdown', facts: 'Key figures', notesT: 'Approved supervisor notes', notesSoon: 'Enabled once notes are raised via the bot and approved by management.', notesNone: 'No approved notes in this period.', notesLater: 'coming soon via the bot.',
       workDays: 'Work days', insp: 'Inspections', stnI: 'Station inspections', enfI: 'Ticket inspections', vio: 'Violations', fines: 'Fines value', ops: 'Productivity points', perDay: 'per day', target: 'Target',
       cdcN: 'CDC cases', arrOk: 'Arrived on target', arrAvg: 'Avg. arrival', present: 'Present', absent: 'Absent', late: 'Late/exit', exTitle: 'Not scored: IDs to review', exUnk: 'IDs not in the employee list', exUnkH: 'Usually a mistyped ID, a test user, or a CDC account without an employee ID. Fix the ID in the source system or KpiHistory and it moves to the right employee.', exAdm: 'Admin team', exAdmH: 'Registered as ADM but not scored.', leave: 'Leave days', sickN: '{n} medical (partial effect)', lvEx: 'excluded from the score', sar: 'SAR', min: 'min', day: 'days',
@@ -4026,7 +4026,7 @@
   function kpBand(v) { var b = (st.kpi.d && st.kpi.d.settings.bands) || [90, 80, 70]; return v === null || v === undefined ? '' : v >= b[0] ? 'A' : v >= b[1] ? 'B' : v >= b[2] ? 'C' : 'D'; }
   function kpName(p) { return st.lang === 'en' ? (p.name_en || tr(p.name)) : p.name; }
   function kpState() {
-    if (!st.kpi) st.kpi = { tab: 'rank', nst: 'P', rm: '', view: 'rank', preset: ls.get('mbco_kpi_preset') || 'month', from: '', to: '', team: '', q: '', sort: { k: 'overall', d: -1 }, emp: '', d: null, key: '', photos: {} };
+    if (!st.kpi) st.kpi = { tab: 'rank', nst: 'P', rm: '', view: 'rank', preset: ls.get('mbco_kpi_preset') || 'month', from: '', to: '', team: '', q: '', sort: { k: 'rankScore', d: -1 }, emp: '', d: null, key: '', photos: {} };
     return st.kpi;
   }
   function kpRange(preset, today) {
@@ -4095,24 +4095,31 @@
       return '<b>' + esc(ph.p) + '</b> <span class="ltr">(' + esc(ph.from) + ')</span>: ' + kp('phS') + ' ' + f(t.STN) + ' · ' + kp('phE') + ' ' + f(t.ENF);
     }).join(' | ') + '</p>';
   }
-  function kpCols(S) { return [['pos', '#'], ['name', 'emp'], ['team', 'team'], ['overall', 'overall']].concat(kpSc(S, st.kpi && st.kpi.team).map(function (k) { return ['scores.' + k, k]; })).concat([['raw.workDays', 'workDays'], ['raw.perDay', 'perDay'], ['raw.vio', 'vio'], ['raw.arrAvg', 'arrAvg']]); }
+  function kpCols(S) { return [['pos', '#'], ['name', 'emp'], ['team', 'team'], ['overall', 'overall'], ['rankScore', 'rankScore']].concat(kpSc(S, st.kpi && st.kpi.team).map(function (k) { return ['scores.' + k, k]; })).concat([['raw.workDays', 'workDays'], ['raw.perDay', 'perDay'], ['raw.vio', 'vio'], ['raw.arrAvg', 'arrAvg']]); }
   function kpScoreCell(v) { if (v === null || v === undefined) return '<span class="muted">—</span>'; return '<span class="kpsc" style="--c:' + KP_COL[kpBand(v)] + '">' + v + '</span>'; }
   function kpRankView() {
     var K = st.kpi, D = K.d, rows = kpRows(), S = D.settings, KP_RCOLS = kpCols(S);
     var avg = function (t) { return D.teamAvg[t] === null || D.teamAvg[t] === undefined ? '—' : D.teamAvg[t]; };
-    return '<div class="kpis k6">' + ['ENF', 'STN', 'SUP', 'ADM'].map(function (t) { return rKpi(kp('teamAvg') + ' · ' + kp(t), avg(t)); }).join('') +
+    return kpHints(D) + '<div class="kpis k6">' + ['ENF', 'STN', 'SUP', 'ADM'].map(function (t) { return rKpi(kp('teamAvg') + ' · ' + kp(t), avg(t)); }).join('') +
       rKpi(kp('bandA'), D.rank.filter(function (r) { return r.band === 'A'; }).length, 'ok') + rKpi(kp('bandD'), D.rank.filter(function (r) { return r.band === 'D'; }).length, 'bad') + '</div>' +
       '<div class="toolbar noprint"><div class="seg teams">' + [['', 'all'], ['ENF', 'ENF'], ['STN', 'STN'], ['SUP', 'SUP'], ['ADM', 'ADM']].map(function (x) { return '<button type="button" data-kteam="' + x[0] + '" class="' + (K.team === x[0] ? 'on' : '') + '">' + kp(x[1]) + '</button>'; }).join('') + '</div>' +
       '<input class="input" type="search" id="kQ" placeholder="' + esc(kp('search')) + '" value="' + esc(K.q) + '"><button type="button" class="btn sm" id="kX">' + icon('download') + kp('xlsx') + '</button><span class="muted"><span class="num">' + rows.length + '</span> ' + kp('n') + '</span></div>' +
       '<div class="tblwrap rtbl"><table class="tbl kprank"><thead><tr>' + KP_RCOLS.map(function (c) { return '<th' + (c[0] === 'pos' ? '' : ' data-ksort="' + c[0] + '"') + ' class="srt">' + esc(c[0] === 'pos' ? '#' : kp(c[1])) + (K.sort.k === c[0] ? (K.sort.d > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '<th></th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (r, i) {
-        return '<tr class="clk" data-kemp="' + esc(r.id) + '"><td class="num">' + (i + 1) + '</td><td><b>' + esc(kpName(r)) + '</b><div class="muted num">' + esc(r.id) + '</div></td><td>' + esc(kpTeamL(r)) + '</td>' +
-          '<td><div class="kpbar"><i style="width:' + (r.overall || 0) + '%;background:' + (KP_COL[r.band] || '#888') + '"></i></div><b class="num">' + (r.overall === null ? '—' : r.overall) + '</b> <span class="kpband" style="--c:' + (KP_COL[r.band] || '#888') + '">' + (r.band ? kp('band' + r.band) : '') + '</span></td>' +
+        return '<tr class="clk" data-kemp="' + esc(r.id) + '"><td class="num">' + (i + 1) + '</td><td><b>' + esc(kpName(r)) + '</b><div class="muted num">' + esc(r.id) + '</div></td><td>' + esc(kpTeamL(r)) + (r.segs && r.segs.length > 1 ? ' <span class="kpmv" title="' + esc(kp('movedT')) + '">↔ ' + esc(kp(r.segs[r.segs.length - 2].team).replace(/^فريق /, '')) + '</span>' : '') + '</td>' +
+          '<td><div class="kpbar"><i style="width:' + (r.overall || 0) + '%;background:' + (KP_COL[r.band] || '#888') + '"></i></div><b class="num">' + (r.overall === null ? '—' : r.overall) + '</b> <span class="kpband" style="--c:' + (KP_COL[r.band] || '#888') + '">' + (r.band ? kp('band' + r.band) : '') + '</span></td><td class="num">' + (r.rankScore === null || r.rankScore === undefined ? '—' : '<b>' + r.rankScore + '</b>') + '</td>' +
           kpSc(S, K.team).map(function (k) { return '<td class="num">' + kpScoreCell(r.scores[k]) + '</td>'; }).join('') +
           '<td class="num">' + r.raw.workDays + '</td><td class="num">' + (r.raw.perDay === null ? '—' : r.raw.perDay) + '</td><td class="num">' + (r.team === 'ENF' ? r.raw.vio : '—') + '</td><td class="num">' + (r.raw.arrAvg === null ? '—' : r.raw.arrAvg + ' ' + kp('min')) + '</td>' +
           '<td><button type="button" class="btn sm ghost">' + kp('open') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="' + (KP_RCOLS.length + 1) + '" class="empty">' + t('no_rows') + '</td></tr>') +
-      '</tbody></table></div><p class="muted rmeta">' + esc(kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp(D.archive ? 'arcN' : 'hist') : '') + '</p>' + kpPhaseNote(D) + kpExcluded(D.excluded);
+      '</tbody></table></div>' + (S.rankK ? '<p class="muted rmeta">' + esc(kp('rankFoot', { k: S.rankK })) + '</p>' : '') + '<p class="muted rmeta">' + esc(kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp(D.archive ? 'arcN' : 'hist') : '') + '</p>' + kpPhaseNote(D) + kpExcluded(D.excluded);
+  }
+  /* 2.15: موظفين شغلهم ما يطابق فريقهم وما لهم سطر نقل */
+  function kpHints(D) {
+    var H = D.moveHints; if (!H || !H.length) return '';
+    return '<div class="kpwarn"><b>⚠️ ' + esc(kp('mvH', { n: H.length })) + '</b><p>' + esc(kp('mvHh')) + '</p><ul>' + H.map(function (h) {
+      return '<li><b>' + esc(kpName(h)) + '</b> <span class="num">(' + esc(h.id) + ')</span> · ' + esc(kp(h.team)) + ' — ' + esc(kp('mvHl', { o: h.other, w: h.own, d: h.last })) + '</li>';
+    }).join('') + '</ul></div>';
   }
   function kpExcluded(X) {
     if (!X || (!X.adm.length && !X.unknown.length)) return '';
@@ -4162,6 +4169,47 @@
     return '<div class="kpdon"><svg viewBox="0 0 170 170" width="170" height="170">' + seg + '<text x="85" y="91" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">' + (overall === null ? '—' : overall) + '</text></svg>' +
       '<div class="kplegend">' + ks.map(function (k) { return '<div><i style="background:' + cols[k] + '"></i><span>' + kp(k) + '</span><b class="num">' + contrib[k] + '</b></div>'; }).join('') + '</div></div>';
   }
+  /* 2.14 بطاقة الأرقام لموظفي المحطات والتذاكر: الحصة والترتيب والمقارنة بالفريق */
+  function kpOpsFacts(E, D, p, R, S, fact) {
+    var team = D.rank.filter(function (r) { return r.team === p.team && r.overall !== null; }), isS = p.team === 'STN';
+    var f1 = function (v) { return Math.round(v * 10) / 10; }, n = team.length || 1, me = null;
+    team.forEach(function (r) { if (r.id === p.id) me = r; });
+    var key = isS ? 'stn' : 'vio', mine = R[key] || 0, tot = team.reduce(function (a, r) { return a + (r.raw[key] || 0); }, 0);
+    var share = fact(kp(isS ? 'shareS' : 'shareV'), tot ? f1(mine / tot * 100) + '%' : '—', kp('shareSub', { n: mine.toLocaleString('en-US'), t: tot.toLocaleString('en-US'), e: f1(100 / n) }));
+    var expD = R.expected !== null && R.expected !== undefined && R.workDays ? f1(R.expected / R.workDays) : null;
+    var diff = expD && R.perDay !== null ? Math.round((R.perDay / expD - 1) * 100) : null;
+    var perDay = fact(kp('perDayT'), R.perDay === null ? '—' : R.perDay, expD && diff !== null ? kp('vsAvg', { a: expD, d: '<span class="ltr" style="color:' + (diff >= 0 ? '#4ade80' : '#f87171') + '">' + (diff >= 0 ? '+' : '') + diff + '%</span>' }) : kp('target') + ' ' + S.target);
+    var pr = team.filter(function (r) { return r.raw.perDay !== null && r.raw.perDay !== undefined; }).sort(function (a, b) { return b.raw.perDay - a.raw.perDay; }), pi = 0;
+    pr.forEach(function (r, i) { if (r.id === p.id) pi = i + 1; });
+    var prodRank = fact(kp('prodRank'), pi ? '<span dir="rtl" style="display:inline-block">' + pi + ' <small style="display:inline;font-size:12px">' + kp('of') + '</small> ' + pr.length + '</span>' : '—', kp('prodRankS', { n: pr.length }));
+    var pts = (E.series || []).filter(function (x) { return x.overall !== null && x.overall !== undefined; }), mon = E.unit === 'month';
+    var MN = st.lang === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var lab = function (x) { return mon ? MN[+x.k.slice(5, 7) - 1] : '<span class="ltr">' + x.k.slice(5) + '</span>'; };
+    var best = null, worst = null;
+    pts.forEach(function (x) { if (!best || x.overall > best.overall) best = x; if (!worst || x.overall < worst.overall) worst = x; });
+    var two = pts.length >= 2;
+    var rs = me && me.rankScore !== undefined && me.rankScore !== null ? me.rankScore : null;
+    var rsF = fact(kp('rankScore'), rs === null ? '—' : rs, kp('rankScoreS', { d: R.workDays }));
+    if (isS) return share + perDay + prodRank +
+      fact(kp(mon ? 'bestM' : 'bestD'), two ? best.overall + '%' : '—', two ? lab(best) : '') +
+      fact(kp(mon ? 'worstM' : 'worstD'), two ? worst.overall + '%' : '—', two ? lab(worst) : '') + rsF;
+    var cr = team.filter(function (r) { return r.raw.arrN; }).sort(function (a, b) { return b.raw.arrOk / b.raw.arrN - a.raw.arrOk / a.raw.arrN || a.raw.arrAvg - b.raw.arrAvg; }), ci = 0;
+    cr.forEach(function (r, i) { if (r.id === p.id) ci = i + 1; });
+    var cdcF = fact(kp('cdcN'), R.arrN ? R.arrOk + '/' + R.arrN : (R.cdc || 0), R.arrN ? kp('avgS') + ' ' + R.arrAvg + ' ' + kp('min') + (ci ? ' · ' + kp('cdcRank', { r: ci, n: cr.length }) : '') : '');
+    var bw = fact(kp(mon ? 'bwM' : 'bwD'), two ? '<span dir="ltr" style="display:inline-block">' + worst.overall + ' / ' + best.overall + '%</span>' : '—', two ? lab(best) + ' / ' + lab(worst) : '');
+    return share + perDay + prodRank + cdcF + bw + rsF;
+  }
+  /* 2.15: موظف منقول بين الفرق ← كل فترة تتقيّم بفريقها */
+  function kpMoveTag(E) {
+    var g = E.segs; if (!g || g.length < 2) return '';
+    var last = g[g.length - 1], prev = g[g.length - 2];
+    return ' <small class="kpmv" title="' + esc(g.map(function (x) { return kp(x.team) + ' ' + x.from + ' → ' + x.to + ': ' + (x.overall === null ? '—' : x.overall + '%') + ' (' + x.workDays + ' ' + kp('day') + ')'; }).join('\n')) + '">' + esc(kp('movedS', { d: last.from.slice(5), t: kp(prev.team).replace(/^فريق /, '') })) + '</small>';
+  }
+  function kpAttLine(R) {
+    var parts = [kp('workDays') + ' <span class="num">' + R.workDays + '</span>', kp('present') + ' <span class="num">' + R.present + '</span>', kp('absent') + ' <span class="num">' + R.absent + '</span>', kp('late') + ' <span class="num">' + (R.late || 0) + '</span>'];
+    if (R.leave) parts.push(kp('leave') + ' <span class="num">' + R.leave + '</span>' + (R.sick ? ' (' + esc(kp('sickN', { n: R.sick })) + ')' : ''));
+    return '<div class="kpnoteline"><b>' + kp('attLine') + ':</b> ' + parts.join(' · ') + '</div>';
+  }
   function kpEmpView() {
     var K = st.kpi, D = K.d, E = D.emp;
     var pick = '<div class="toolbar noprint"><button type="button" class="btn sm" id="kBack">→ ' + kp('back') + '</button><label class="field">' + kp('emp') + '<select class="input" id="kEmp">' +
@@ -4174,28 +4222,23 @@
     var sameM = D.from.slice(0, 7) === D.to.slice(0, 7) && D.from.slice(8) === '01';
     var ys = K.preset === 'year' && D.from.slice(0, 4) === D.to.slice(0, 4) ? D.from.slice(0, 4) : sameM ? MN[+D.from.slice(5, 7) - 1] + ' ' + D.from.slice(0, 4) : period;
     var ysCls = ys === period ? ' sm' : '';
-    var circles = [['overall', E.overall, null]].concat(Object.keys(W).filter(function (k) { return W[k] > 0 && (k !== 'notes' || S.notesOn) && !(k === 'visit' && p.base === 'ENF'); }).map(function (k) { return [k, E.scores[k], W[k]]; }));
+    var circles = [['overall', E.overall, null]].concat(Object.keys(W).filter(function (k) { return W[k] > 0 && (k !== 'notes' || S.notesOn) && !(k === 'visit' && p.base === 'ENF' && (E.scores.visit === null || E.scores.visit === undefined)); }).map(function (k) { return [k, E.scores[k], W[k]]; }));
     var fact = function (l, v, s) { return '<div class="kpf"><span>' + esc(l) + '</span><b class="num">' + v + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; };
     var isA = p.team === 'SUP' || p.team === 'ADM', X = E.extra || { notes: [], rates: [] }, lr = X.rates.length ? X.rates[X.rates.length - 1] : null;
     var U = R.sup, supF = U ? fact(kp('supSh'), U.shifts, kp('supShS', { a: U.tl, b: U.sb })) +
       (U.vShifts ? fact(kp('visitsF'), U.brk + ' · ' + U.chk, kp('visitsS', { d: U.vDone, t: U.vTarget })) : '') +
       (U.shifts ? fact(kp('distF'), U.onTime + '/' + U.shifts + ' · ' + U.att + '/' + U.shifts) : '') +
       (U.tN ? fact(kp('zeroF'), U.tN - U.tOk, kp('zeroS', { n: U.tN })) : '') : '';
-    var facts = fact(kp('workDays'), R.workDays) + (isA ? supF +
+    var facts = (isA ? fact(kp('workDays'), R.workDays) : '') + (isA ? supF +
       (lr ? fact(kp('lastRate'), lr.score + '%', esc(lr.m + ' · ' + lr.by)) : fact(kp('rate'), '—', kp('notRated'))) +
       (R.present || R.absent ? fact(kp('present') + ' / ' + kp('absent'), R.present + ' / ' + R.absent, R.late ? kp('late') + ' ' + R.late : '') : '') +
-      (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : '') : '') + (isA ? '' :
-      (p.team === 'STN' ? fact(kp('stnI'), R.stn) : fact(kp('enfI'), R.enf) + fact(kp('vio'), R.vio, R.fines ? R.fines.toLocaleString('en-US') + ' ' + kp('sar') : '')) +
-      fact(kp('ops') + ' / ' + kp('perDay'), R.perDay === null ? '—' : R.perDay, R.expected !== null && R.expected !== undefined && R.workDays ? kp('expD') + ' ' + Math.round(R.expected / R.workDays * 10) / 10 : kp('target') + ' ' + S.target) +
-      (p.team === 'ENF' ? fact(kp('cdcN'), R.cdc, R.arrN ? kp('arrOk') + ' ' + R.arrOk + '/' + R.arrN + ' · ' + kp('arrAvg') + ' ' + R.arrAvg + ' ' + kp('min') : '') : '') +
-      (R.present || R.absent ? fact(kp('present') + ' / ' + kp('absent'), R.present + ' / ' + R.absent, R.late ? kp('late') + ' ' + R.late : '') : '') +
-      (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : ''));
+      (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : '') : '') + (isA ? '' : kpOpsFacts(E, D, p, R, S, fact));
     var nl = X.notes.slice(0, 2).map(function (n) { return '<span class="kpnk ' + esc(n.kind) + '">' + esc(kp(n.kind)) + '</span> <span class="num">' + esc(n.d.slice(5)) + '</span> ' + esc(n.cat); }).join(' · ');
     return pick + '<div class="kpwrap"><div class="kpsheet" id="kpSheet">' +
       '<div class="kphead"><div class="kplogo"><b>MBCO</b><span>Modern Bus Company Limited</span></div><div class="kpht"><h1>' + kp('title') + '</h1><p>' + kp('sub') + ' — ' + esc(kpTeamL(p)) + ' · ' + esc(kp('period')) + ' <span class="ltr">' + esc(period) + '</span></p></div><div class="kpyear' + ysCls + '">' + esc(ys) + '</div></div>' +
       '<div class="kprow1"><div class="kpcard kpprof"><div class="kpphoto" id="kpPhoto">' + (K.photos[p.id] ? '<img src="' + K.photos[p.id] + '" alt="">' : '<span>' + esc(kpName(p).slice(0, 1)) + '</span>') + '</div><div class="kpinfo"><h2>' + esc(kpName(p)) + '</h2><div class="kprole">' + esc((st.lang === 'en' ? p.title_en : p.title_ar) || kpTeamL(p)) + '</div>' +
-      '<div class="kpline2"><span>' + kp('id') + '</span><b class="num">' + esc(p.id) + '</b></div><div class="kpline2"><span>' + kp('team') + '</span><b>' + esc(kpTeamL(p)) + '</b></div>' +
-      '<div class="kpline2"><span>' + kp('hire') + '</span><b class="num">' + esc(p.hire || '—') + '</b></div><div class="kpline2"><span>' + kp('rankOf') + '</span><b>' + (E.rank ? '<span class="num">' + E.rank + '</span> ' + kp('of') + ' <span class="num">' + E.of + '</span>' : '—') + '</b></div></div></div>' +
+      '<div class="kpline2"><span>' + kp('id') + '</span><b class="num">' + esc(p.id) + '</b></div><div class="kpline2"><span>' + kp('team') + '</span><b>' + esc(kpTeamL(p)) + kpMoveTag(E) + '</b></div>' +
+      '<div class="kpline2"><span>' + kp('hire') + '</span><b class="num">' + esc(p.hire || '—') + '</b></div><div class="kpline2"><span>' + esc(isA ? kp('rankOf') : kp('rankIn', { t: kpTeamL(p).replace(/^فريق /, '') })) + '</span><b>' + (E.rank ? '<span class="num">' + E.rank + '</span> ' + kp('of') + ' <span class="num">' + E.of + '</span>' : '—') + '</b></div></div></div>' +
       '<div class="kpcard kpcircles' + (circles.length >= 6 ? ' n6' : '') + (circles.length >= 7 ? ' n7' : '') + '">' + circles.map(function (c) {
         var v = c[1], cc = c[0] === 'overall' ? col : (KP_COL[kpBand(v)] || '#666');
         return '<div class="kpc' + (c[0] === 'overall' ? ' big' : '') + '"><div class="kpct"><i></i>' + kp(c[0]) + '</div><div class="kpcr">' + kpRing(v, v === null ? '#555' : cc, circles.length >= 7 ? (c[0] === 'overall' ? 84 : 64) : circles.length >= 6 ? (c[0] === 'overall' ? 98 : 76) : (c[0] === 'overall' ? 112 : 96), '') + '<div class="kpcv">' + kpIco(c[0], v === null ? '#777' : cc) + '<b class="num">' + (v === null || v === undefined ? '—' : v + '%') + '</b></div></div><div class="kpcw">' + (c[2] ? kp('w') + ' ' + c[2] + '%' : (band ? '<span style="color:' + col + '">' + kp('band' + band) + '</span>' : '')) + '</div></div>';
@@ -4203,10 +4246,10 @@
       '<div class="kpcard kpchart"><div class="kpct big"><i></i>' + kp(E.unit === 'month' ? 'byMonth' : 'byDay') + (D.teamAvg[p.team] !== null ? '<span class="kpavg">' + kp('teamAvg') + ': <b class="num">' + D.teamAvg[p.team] + '%</b></span>' : '') + '</div>' + kpLine(E.series, E.unit) + '</div>' +
       '<div class="kprow3"><div class="kpcard"><div class="kpct big"><i></i>' + kp('breakdown') + '</div>' + kpDonut(E.contrib, E.overall) + '</div>' +
       '<div class="kpcard"><div class="kpct big"><i></i>' + kp('facts') + '</div><div class="kpfacts">' + facts + '</div>' +
-      '<div class="kpnoteline"><b>' + kp('notesT') + (X.notes.length ? ' (<span class="num">' + X.notes.length + '</span>)' : '') + ':</b> ' + (X.notes.length ? nl + (X.notes.length > 2 ? ' …' : '') : kp('notesNone')) + '</div>' +
+      (isA ? '' : kpAttLine(R)) + '<div class="kpnoteline"><b>' + kp('notesT') + (X.notes.length ? ' (<span class="num">' + X.notes.length + '</span>)' : '') + ':</b> ' + (X.notes.length ? nl + (X.notes.length > 2 ? ' …' : '') : kp('notesNone')) + '</div>' +
       (U && U.tN ? '<div class="kpnoteline"><b>' + kp('zeroT') + ':</b> ' + (U.zero.length ? U.zero.map(function (z) { return '<span class="num">' + esc(z.slice(5)) + '</span>'; }).join(' · ') : kp('zeroNone')) + '</div>' : '') + '</div>' +
       '<div class="kpbanner"><img src="kpi-banner.jpg" alt=""></div></div>' +
-      '<div class="kpfoot"><span>' + esc(kp(p.team === 'SUP' && U ? 'formulaSup' : isA ? 'formulaA' : p.team === 'STN' ? 'formulaS' : 'formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: R.sickW === undefined ? 0.5 : R.sickW, b: (S.sup || {}).brk || 3, c: (S.sup || {}).chk || 3, l: (S.sup || {}).late === undefined ? 0.5 : S.sup.late })) + '</span><span>' + kp('gen') + ' <span class="ltr">' + esc(D.generated) + '</span> · ' + kp('by') + ': ' + esc(st.user.name || '') + '</span></div>' +
+      '<div class="kpfoot"><span>' + esc(kp(p.team === 'SUP' && U ? 'formulaSup' : isA ? 'formulaA' : p.team === 'STN' ? 'formulaS' : 'formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: R.sickW === undefined ? 0.5 : R.sickW, b: (S.sup || {}).brk || 3, c: (S.sup || {}).chk || 3, l: (S.sup || {}).late === undefined ? 0.5 : S.sup.late })) + (E.segs && E.segs.length > 1 ? ' · ' + esc(kp('movedT')) : '') + '</span><span>' + kp('gen') + ' <span class="ltr">' + esc(D.generated) + '</span> · ' + kp('by') + ': ' + esc(st.user.name || '') + '</span></div>' +
       '</div></div>';
   }
   /* التقرير بعرض ثابت (A4 بالعرض = 1123 بكسل) ويتصغّر على الشاشة الصغيرة */
@@ -4238,7 +4281,7 @@
     var X = window.MBCO_XLSX, K = st.kpi; if (!X) return;
     var head = { b: true, color: '#FFFFFF', fill: '#7B1E8F', h: 'center', border: 1, wrap: true }, cell = { border: 1 };
     var cols = [['#', function (r, i) { return i + 1; }], [kp('id'), function (r) { return r.id; }], [kp('emp'), function (r) { return kpName(r); }], [kp('team'), function (r) { return kpTeamL(r); }],
-      [kp('overall'), function (r) { return r.overall; }], [kp('band' + 'A').slice(0, 0) + (st.lang === 'en' ? 'Band' : 'التقدير'), function (r) { return r.band ? kp('band' + r.band) : ''; }],
+      [kp('overall'), function (r) { return r.overall; }], [kp('rankScore'), function (r) { return r.rankScore; }], [kp('band' + 'A').slice(0, 0) + (st.lang === 'en' ? 'Band' : 'التقدير'), function (r) { return r.band ? kp('band' + r.band) : ''; }],
       [kp('att'), function (r) { return r.scores.att; }], [kp('punc'), function (r) { return r.scores.punc; }], [kp('prod'), function (r) { return r.scores.prod; }], [kp('cdc'), function (r) { return r.scores.cdc; }], [kp('rate'), function (r) { return r.scores.rate; }], [kp('notes'), function (r) { return r.scores.notes; }],
       [kp('visit'), function (r) { return r.scores.visit; }], [kp('distatt'), function (r) { return r.scores.distatt; }], [kp('teamins'), function (r) { return r.scores.teamins; }],
       [kp('workDays'), function (r) { return r.raw.workDays; }], [kp('stnI'), function (r) { return r.raw.stn; }], [kp('enfI'), function (r) { return r.raw.enf; }], [kp('vio'), function (r) { return r.raw.vio; }],
