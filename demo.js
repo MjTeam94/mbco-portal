@@ -3,7 +3,7 @@ window.MBCO_DEMO = (function () {
   var SECTIONS = [
     ['home', 'الرئيسية', 'Home', ''], ['cdc', 'بلاغات العمليات', 'Operations cases', 'ops'], ['ins', 'الفحص والمخالفات', 'Inspections & violations', 'ops'],
     ['car', 'إدارة الأسطول', 'Carlog', 'ops'], ['drvc', 'شكاوى ومقترحات السائقين', 'Driver complaints & suggestions', 'ops'], ['roster', 'جدول الشفتات', 'Roster', 'staff'], ['dist', 'توزيع الموظفين', 'Staff distribution', 'staff'], ['att', 'الحضور والغياب', 'Attendance', 'staff'],
-    ['leaves', 'الإجازات', 'Leaves', 'staff'], ['requests', 'الطلبات الإدارية', 'Admin requests', 'staff'], ['people', 'أداء الموظفين', 'Staff performance', 'analysis'],
+    ['leaves', 'الإجازات', 'Leaves', 'staff'], ['requests', 'الطلبات الإدارية', 'Admin requests', 'staff'], ['people', 'أداء الموظفين', 'Staff performance', 'analysis'], ['teams', 'أداء الفرق', 'Team performance', 'analysis'],
     ['reports', 'التقرير اليومي', 'Daily report', 'analysis'], ['settings', 'الإعدادات والمستخدمين', 'Settings & users', 'system']
   ].map(function (s) { return { key: s[0], ar: s[1], en: s[2], group: s[3] }; });
   var USER = { emp_id: '10190', name: 'ماجد', role: 'Admin', team: 'ADM', team_name: 'الإدارة' };
@@ -534,15 +534,15 @@ window.MBCO_DEMO = (function () {
       t.pct = { cdc: isE ? r1(t.tot.cdc / shiftN * 100) : null, cdcShift: isE ? shiftN : null, vio: isE ? r1(t.tot.vio / B.ENF.vio * 100) : null, ins: r1(t.tot.ins / B[t.base].ins * 100) };
       t.perDay = r1(t.tot.ins / W);
       var rate = {}; types.forEach(function (k) { rate[k] = t.tot[k] / W; });
-      M.forEach(function (m) { var v = types.map(function (k) { return m[k] / m.work / rate[k]; }); m.share = {}; m.perf = r1(v.reduce(function (a, x) { return a + x; }, 0) / v.length * 100); m.balance = isE ? bal(v) : null; m.perDay = r1(m.ins / m.work); });
+      M.forEach(function (m) { var v = types.map(function (k) { return m[k] / m.work / rate[k]; }); m.share = {}; m.perf = r1(v.reduce(function (a, x) { return a + x; }, 0) / v.length * 100); m.balance = isE ? bal(v) : null; m.perDay = r1(m.ins / m.work); var tk = types.filter(function (k) { return t.tot[k] > 0; }); m.pct = r1(tk.reduce(function (a, k) { return a + m[k] / t.tot[k]; }, 0) / tk.length * 100); });
       t.balance = isE ? r1(M.reduce(function (a, m) { return a + m.balance; }, 0) / M.length) : bal(M.map(function (m) { return m.perDay; }));
       t.comp = isE ? r1(55 + rn() * 35) : null; t.supScore = isE ? r1(0.6 * t.balance + 0.4 * t.comp) : t.balance;
       var a = { absent: sum('absent'), sick: sum('sick'), leave: sum('leave'), late: sum('late'), exit: sum('exit'), present: sum('present') };
       a.notes = a.absent + a.sick + a.late + a.exit; a.commit = r1(a.present / (a.present + a.absent + a.sick * 0.5) * 100); t.att = a;
       t.perf = r1(M.reduce(function (x, m) { return x + (m.overall || 0); }, 0) / M.length);
       t.index = r1((a.commit + t.perf + t.balance) / 3);
-      t.top = M.slice().sort(function (x, y) { return y.perf - x.perf; }).slice(0, 3).map(function (m) { return { id: m.id, name: m.name, name_en: m.name_en, perf: m.perf }; });
-      M.sort(function (x, y) { return y.perf - x.perf; });
+      t.top = M.slice().sort(function (x, y) { return y.pct - x.pct; }).slice(0, 3).map(function (m) { return { id: m.id, name: m.name, name_en: m.name_en, pct: m.pct }; });
+      M.sort(function (x, y) { return y.pct - x.pct; });
     });
     L.forEach(function (t) { var o = L.filter(function (x) { return x.base === t.base && x !== t; }), avg = o.reduce(function (a, x) { return a + x.index; }, 0) / (o.length || 1); t.othersAvg = r1(avg); t.vsOthers = r1((t.index - avg) / avg * 100); });
     ['STN', 'ENF'].forEach(function (b) { L.filter(function (t) { return t.base === b; }).sort(function (x, y) { return y.index - x.index; }).forEach(function (t, i, A) { t.rank = i + 1; t.of = A.length; }); });
