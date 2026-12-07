@@ -2653,7 +2653,7 @@
       r_daily: 'التقرير اليومي: الفحص والمخالفات', r_period: 'تقرير الفترة: الفحص والمخالفات', r_made: 'أُنشئ', r_foot: 'MBCO · فريق التذاكر · فريق المحطات', print: 'طباعة / حفظ PDF',
       r_rdyn: 'ملاحظات فحص الجاهزية', r_byshemp: 'حسب الوردية', r_emps: 'حسب الموظف', r_nonotes: 'لا توجد ملاحظات', r_novio: 'لا توجد مخالفات',
       arc: 'أرشيف', arc_t: 'ملخص يومي من سجلات 2026 (قبل البوت)', ph: 'فيز', arc_buses: 'حافلة', y2026: 'من بداية السنة',
-      arc_note: 'يشمل أرشيف 2026 (ملخصات يومية قبل البوت). كل سطر أرشيف يمثل عدد حافلاته. «سليمة/غير مطابقة» لكل حافلة ما انحفظت في الأرشيف، فنسبة السليمة من سجلات البوت فقط.',
+      arc_note: 'يشمل أرشيف 2026 (ملخصات يومية قبل البوت). كل سطر أرشيف يمثل عدد حافلاته. «سليمة/غير مطابقة» لكل حافلة ما انحفظت في الأرشيف، نسبة المطابقة = البنود المطابقة ÷ البنود المفحوصة (أرشيف + بوت)، نفس طريقة الإكسل القديم. «مطابقة بالكامل» لكل حافلة من البوت فقط.',
       arc_long: 'الفترة الأطول من 3 شهور تطلع لموظف واحد: اختر الموظف عشان تشوف الفترة كاملة.'
     },
     en: {
@@ -2680,7 +2680,7 @@
       r_daily: 'Daily report: inspections & violations', r_period: 'Period report: inspections & violations', r_made: 'Generated', r_foot: 'MBCO · Tickets team · Stations team', print: 'Print / save PDF',
       r_rdyn: 'Readiness findings', r_byshemp: 'By shift', r_emps: 'By employee', r_nonotes: 'No findings', r_novio: 'No violations',
       arc: 'Archive', arc_t: 'Daily summary from the 2026 records (before the bot)', ph: 'Phase', arc_buses: 'buses', y2026: 'Since Jan',
-      arc_note: 'Includes the 2026 archive (daily summaries before the bot). Each archive row stands for its buses. Pass/fail per bus was not kept, so pass rates use bot records only.',
+      arc_note: 'Includes the 2026 archive (daily summaries before the bot). Each archive row stands for its buses. The compliance rate is compliant items ÷ checked items (archive + bot), as in the old sheet. «Fully compliant» per bus uses bot records only.',
       arc_long: 'Periods longer than 3 months show for one employee: pick an employee to see the full period.'
     }
   };
@@ -2772,6 +2772,15 @@
   function iLive(a) { return a.filter(function (r) { return !r.arc; }); }
   function iNok(r, k) { return r.arc ? (+r['nok_' + k] || 0) : (r[k] === 'غير مطابق' ? 1 : 0); }
   function iNokSum(a, k) { return a.reduce(function (x, r) { return x + iNok(r, k); }, 0); }
+  /* 2.13: نسبة المطابقة من البنود (أرشيف + بوت) */
+  function iItems(rows) {
+    var ok = 0, n = 0, K = (st.ins.d && st.ins.d.items) || [];
+    rows.forEach(function (r) {
+      if (r.arc) { ['chk_cameras', 'chk_reader', 'chk_clean', 'chk_uniform'].forEach(function (k) { var a = +r['ok_' + k] || 0, b = +r['nok_' + k] || 0; ok += a; n += a + b; }); return; }
+      K.forEach(function (x) { var v = r[x[0]]; if (v === '' || v === null || v === undefined) return; n++; if (v !== 'غير مطابق') ok++; });
+    });
+    return { ok: ok, n: n };
+  }
   function iCountW(rows, fn) { var m = {}; rows.forEach(function (r) { var k = fn(r); if (k === '' || k === null || k === undefined) return; m[k] = (m[k] || 0) + iW(r); }); return Object.keys(m).map(function (k) { return { l: k, v: m[k] }; }).sort(function (a, b) { return b.v - a.v; }); }
   function iArcNote(F) {
     var a = F.rdy.concat(F.ins, F.vio).filter(function (r) { return r.arc; }).length, I = st.ins;
@@ -2888,12 +2897,13 @@
   /* ---------- نظرة عامة ---------- */
   function insKpis(F) {
     var pax = iSum(F.ins, 'total_pax'), noT = iSum(F.ins, 'no_tickets'), LR = iLive(F.rdy), ok = LR.filter(function (r) { return !(+r.failed_count > 0); }).length;
-    return { pax: pax, noT: noT, ok: ok, liveRdy: LR.length, nRdy: iLen(F.rdy), nIns: iLen(F.ins), fines: iSum(F.vio, 'fine_amount'), police: F.vio.filter(function (r) { return r.police; }).length, covMin: iSum(F.cov, 'duration_min') };
+    var IT = iItems(F.rdy);
+    return { pax: pax, noT: noT, ok: ok, liveRdy: LR.length, nRdy: iLen(F.rdy), nIns: iLen(F.ins), itOk: IT.ok, itN: IT.n, fines: iSum(F.vio, 'fine_amount'), police: F.vio.filter(function (r) { return r.police; }).length, covMin: iSum(F.cov, 'duration_min') };
   }
   function insOverview() {
     var F = insF(), K = insKpis(F);
     var h = '<div class="kpis k6">' +
-      rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_okr'), iPct(K.ok, K.liveRdy), 'ok') +
+      rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_okr'), iPct(K.itOk, K.itN), 'ok') +
       rKpi(it('k_ins'), K.nIns) + rKpi(it('k_pax'), K.pax) + rKpi(it('k_rate'), iPct(K.noT, K.pax), K.noT ? 'warn' : '') +
       rKpi(it('k_vio'), F.vio.length, F.vio.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(K.fines)) + rKpi(it('k_911'), K.police) +
       rKpi(it('k_cov') + ' (' + F.cov.length + ' ' + it('times') + ')', iDur(K.covMin)) + '</div>';
@@ -2912,7 +2922,8 @@
     var F = insF(), R = F.rdy, LR = iLive(R), ok = LR.filter(function (r) { return !(+r.failed_count > 0); }).length, NR = iLen(R);
     var items = st.ins.d.items.map(function (x) { return { l: x[1], v: iNokSum(R, x[0]) }; }).sort(function (a, b) { return b.v - a.v; });
     var stations = iCount(LR, function (r) { return r.station || it('bus_l'); });
-    return iArcNote(F) + '<div class="kpis k6">' + rKpi(it('k_rdy'), NR) + rKpi(it('k_ok'), ok + ' <small>' + iPct(ok, LR.length) + '</small>', 'ok') + rKpi(it('k_fail'), LR.length - ok, LR.length - ok ? 'warn' : '') +
+    var IT = iItems(R);
+    return iArcNote(F) + '<div class="kpis k6">' + rKpi(it('k_rdy'), NR) + rKpi(it('k_okr'), iPct(IT.ok, IT.n), 'ok') + rKpi(it('k_ok'), ok + ' <small>' + iPct(ok, LR.length) + '</small>', 'ok') + rKpi(it('k_fail'), LR.length - ok, LR.length - ok ? 'warn' : '') +
       rKpi(it('k_buses'), Object.keys(R.reduce(function (m, r) { if (r.bus_no) m[r.bus_no] = 1; return m; }, {})).length) + rKpi(it('k_stations'), stations.length) + '</div>' +
       '<div class="row2 r2eq">' + iCard(it('c_items'), iBars(items, function (v) { return v + ' <span class="muted">' + iPct(v, NR) + '</span>'; })) +
       iCard(it('c_buses'), iBars(iCount(R.filter(function (r) { return +r.failed_count > 0; }), function (r) { return r.bus_no; }))) + '</div>' +
@@ -3018,7 +3029,7 @@
     return '<div class="toolbar noprint"><button type="button" class="btn primary sm" id="iPrint">' + icon('print') + it('print') + '</button></div>' +
       '<div class="card rrep"><div class="rrh"><div><b class="rlogo">MBCO</b><div class="muted">Modern Bus Company Limited</div></div><span class="tag b-acc">' + (one ? 'Daily' : 'Period') + ' · <span class="ltr">' + esc(period) + '</span></span></div>' +
       '<h2 class="rrt">' + it(one ? 'r_daily' : 'r_period') + '</h2><p class="muted rmeta">' + it('r_made') + ' <span class="ltr">' + esc(I.d.generated) + '</span>' + (filt ? ' · ' + esc(filt) : '') + '</p>' +
-      '<div class="kpis k6">' + rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_ok'), K.ok + ' <small>' + iPct(K.ok, K.liveRdy) + '</small>', 'ok') + rKpi(it('k_ins'), K.nIns) + rKpi(it('k_pax'), K.pax) +
+      '<div class="kpis k6">' + rKpi(it('k_rdy'), K.nRdy) + rKpi(it('k_okr'), iPct(K.itOk, K.itN), 'ok') + rKpi(it('k_ins'), K.nIns) + rKpi(it('k_pax'), K.pax) +
       rKpi(it('k_not'), K.noT + ' <small>' + iPct(K.noT, K.pax) + '</small>', K.noT ? 'warn' : '') + rKpi(it('k_vio'), F.vio.length, F.vio.length ? 'bad' : '') + rKpi(it('k_fines') + ' (' + it('sar') + ')', iMoney(K.fines)) + rKpi('🚨 ' + it('k_911'), K.police) + '</div>' +
       '<div class="row2 r2eq">' + iCard('🚏 ' + it('c_items'), iBars(items)) + iCard('📝 ' + it('c_type'), iBars(iCount(F.vio, function (r) { return r.violation_type || '—'; }), function (v, x) { return v + ' <span class="muted">· ' + iMoney(amt[x.l]) + '</span>'; }, 19)) + '</div>' +
       '<div class="row2 r2eq">' + iCard('🎫 ' + it('c_route'), iBars(iRouteRate(F.ins), function (v) { return v + '%'; }, 13)) + iCard(it('k_cov'), iBars(F.cov.reduce(function (a, r) { var k = r.station || '—', x = a.filter(function (y) { return y.l === k; })[0]; if (!x) a.push(x = { l: k, v: 0 }); x.v += +r.duration_min || 0; return a; }, []), iDur)) + '</div>' +
