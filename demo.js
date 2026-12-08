@@ -514,15 +514,26 @@ window.MBCO_DEMO = (function () {
   /* 2.18 أداء الفرق (تجريبي): نفس منطق Teams.gs */
   function teamsDemo(KD) {
     var r1 = function (v) { return v === null || isNaN(v) ? null : Math.round(v * 10) / 10; }, seed = 7, rn = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-    var defs = [['STN', '1', 'A'], ['STN', '2', 'B'], ['ENF', '1', 'D1'], ['ENF', '2', 'D2']], T = {};
-    var leads = { 'ENF|1': ['10090', 'سامي الهوساوي', 'Sami A. Alhawsawi'], 'ENF|2': ['10171', 'سليمان الحازمي', 'Sulaiman A. Alhazmi'], 'STN|1': ['10093', 'أنور اللحياني', 'Anwar M. Allahyani'], 'STN|2': ['10660', 'بديع ساعاتي', 'Badee Saati'] };
-    defs.forEach(function (d) { var L = leads[d[0] + '|' + d[1]]; T[d[0] + '|' + d[1]] = { key: d[0] + '|' + d[1], base: d[0], code: d[1], tag: d[2], lead: L ? { id: L[0], name: L[1], name_en: L[2] } : null, members: [] }; });
-    var i = { STN: 0, ENF: 0 };
-    KD.rank.forEach(function (r) {
-      if (r.team !== 'STN' && r.team !== 'ENF') return; if (T[r.team + '|1'].lead && T[r.team + '|1'].lead.id === r.id) return;
-      var code = String(i[r.team]++ % 2 + 1), R = r.raw, w = R.workDays || 1;
-      T[r.team + '|' + code].members.push({ id: r.id, name: r.name, name_en: r.name_en, work: w, cdc: r.team === 'ENF' ? Math.round(w * (0.5 + rn() * 2.5)) : 0, vio: R.vio || 0, ins: r.team === 'STN' ? R.stn : R.enf, fines: (R.vio || 0) * 200,
-        overall: r.overall, present: R.present, absent: R.absent, sick: Math.round(rn() * 2), leave: R.leave || 0, late: Math.round(rn() * 3), exit: Math.round(rn() * 2), noVio: false });
+    var TDEF = [
+  ['D1', 'قائد', '10090', 'سامي هوساوي'], ['D1', 'احتياطي', '10675', 'عماد برناوي'], ['D1', 'عضو', '10659', 'أدم هوساوي'], ['D1', 'عضو', '11686', 'عمر رمضان'], ['D1', 'عضو', '10660', 'عبدالله هوساوي'],
+  ['D1', 'عضو', '10126', 'يوسف الصاعدي'], ['D1', 'عضو', '10664', 'نواف فلمبان'], ['D1', 'عضو', '11704', 'عريف الفهمي'],
+  ['D2', 'قائد', '10171', 'سليمان الحازمي'], ['D2', 'احتياطي', '12272', 'سعدي المالكي'], ['D2', 'عضو', '10669', 'سعد الجحدلي'], ['D2', 'عضو', '10667', 'عبدالمحسن العتيبي'], ['D2', 'عضو', '11687', 'تركي باخشوين'],
+  ['D2', 'عضو', '11671', 'أحمد الهيج'], ['D2', 'عضو', '11673', 'هاشم الهاشمي'], ['D2', 'عضو', '11653', 'أحمد بوقري'], ['D2', 'عضو', '10101', 'عبدالله عبدالمطلب'],
+  ['D3', 'قائد', '10093', 'أنور اللحياني'], ['D3', 'احتياطي', '12271', 'علي سلامي'], ['D3', 'عضو', '12163', 'أصيل علواني'], ['D3', 'عضو', '12162', 'بديع الساعاتي'], ['D3', 'عضو', '12270', 'محمد العتيبي'],
+  ['D3', 'عضو', '11707', 'يوسف الزهراني'], ['D3', 'عضو', '10681', 'محمود برناوي'], ['D3', 'عضو', '12279', 'نزار الحربي'],
+  ['A', 'قائد', '11294', 'مهند الأمير'], ['A', 'احتياطي', '10678', 'أحمد قدير'], ['A', 'عضو', '12400', 'عبدالعزيز الزهراني'], ['A', 'عضو', '12402', 'نواف الجهني'], ['A', 'عضو', '12309', 'رامي مجلد'],
+  ['B', 'قائد', '10546', 'صقر المجنوني'], ['B', 'احتياطي', '12293', 'متعب الحربي'], ['B', 'عضو', '12310', 'زياد المالكي'], ['B', 'عضو', '12341', 'أمجد العوفي'], ['B', 'عضو', '12280', 'عماد عاشور'],
+  ['C', 'قائد', '10657', 'أشرف اللقماني'], ['C', 'احتياطي', '10131', 'مخلد العتيبي'], ['C', 'عضو', '12342', 'عبدالله السالم'], ['C', 'عضو', '11733', 'عبدالله الحربي'], ['C', 'عضو', '12348', 'حسام الطويرقي']
+];
+    var tagK = { D1: 'ENF|1', D2: 'ENF|2', D3: 'ENF|3', A: 'STN|1', B: 'STN|2', C: 'STN|3' }, T = {}, byId = {};
+    KD.rank.forEach(function (r) { byId[r.id] = r; });
+    Object.keys(tagK).forEach(function (g) { var k = tagK[g]; T[k] = { key: k, base: k.slice(0, 3), code: k.slice(4), tag: g, lead: null, members: [] }; });
+    TDEF.forEach(function (x) {
+      var t = T[tagK[x[0]]], isE = t.base === 'ENF';
+      if (x[1] === 'قائد') { t.lead = { id: x[2], name: x[3], name_en: (byId[x[2]] || {}).name_en || '' }; return; }
+      var r = byId[x[2]], w = r ? r.raw.workDays || 1 : 4 + Math.round(rn() * 3), R = r ? r.raw : {};
+      t.members.push({ id: x[2], name: x[3], name_en: r ? r.name_en : '', sb: x[1] === 'احتياطي', work: w, cdc: isE ? Math.round(w * (0.5 + rn() * 2.5)) : 0, vio: isE ? (R.vio || Math.round(w * rn() * 2)) : 0,
+        ins: isE ? (R.enf || Math.round(w * (10 + rn() * 15))) : (R.stn || Math.round(w * (18 + rn() * 14))), fines: 0, overall: r ? r.overall : Math.round(75 + rn() * 20), present: w, absent: Math.round(rn() * 1.4), sick: Math.round(rn()), leave: 0, late: Math.round(rn() * 2), exit: Math.round(rn()), noVio: x[0] === 'D3' && x[2] !== '11707' });
     });
     var L = Object.keys(T).map(function (k) { return T[k]; }), B = { STN: { ins: 0 }, ENF: { cdc: 0, vio: 0, ins: 0 } };
     L.forEach(function (t) { t.members.forEach(function (m) { B[t.base].ins += m.ins; if (t.base === 'ENF') { B.ENF.cdc += m.cdc; B.ENF.vio += m.vio; } }); });
