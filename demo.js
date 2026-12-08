@@ -540,6 +540,9 @@ window.MBCO_DEMO = (function () {
     var bal = function (v) { if (v.length < 2) return v.length ? 100 : null; var m = v.reduce(function (a, x) { return a + x; }, 0) / v.length; if (!(m > 0)) return null; var sd = Math.sqrt(v.reduce(function (a, x) { return a + (x - m) * (x - m); }, 0) / v.length); return r1(Math.max(0, Math.min(100, (1 - sd / m) * 100))); };
     L.forEach(function (t) {
       var M = t.members, isE = t.base === 'ENF', types = isE ? ['cdc', 'vio', 'ins'] : ['ins'], sum = function (k) { return M.reduce(function (a, m) { return a + (m[k] || 0); }, 0); }, W = sum('work');
+      M.forEach(function (m) { if (isE) { m.cR = Math.round(m.cdc * (t.tag === 'D2' ? 0.55 : 0.12)); m.cOn = m.cdc - m.cR; m.cOk = Math.round(m.cOn * 0.8); } });
+      var on0 = sum('cOn'), rm0 = sum('cR');
+      t.cdcQ = isE ? { onPct: r1(on0 / (on0 + rm0) * 100), rmPct: r1(rm0 / (on0 + rm0) * 100), eff: r1((on0 + rm0 * 0.5) / (on0 + rm0) * 100), spd: r1(sum('cOk') / on0 * 100) } : null;
       t.size = M.length; t.tot = { cdc: sum('cdc'), vio: sum('vio'), ins: sum('ins'), fines: sum('fines'), work: W };
       var shiftN = isE ? Math.round(t.tot.cdc * 1.06) : 0;
       t.pct = { cdc: isE ? r1(t.tot.cdc / shiftN * 100) : null, cdcShift: isE ? shiftN : null, vio: isE ? r1(t.tot.vio / B.ENF.vio * 100) : null, ins: r1(t.tot.ins / B[t.base].ins * 100) };
@@ -551,7 +554,8 @@ window.MBCO_DEMO = (function () {
       var a = { absent: sum('absent'), sick: sum('sick'), leave: sum('leave'), late: sum('late'), exit: sum('exit'), present: sum('present') };
       a.notes = a.absent + a.sick + a.late + a.exit; a.commit = r1(a.present / (a.present + a.absent + a.sick * 0.5) * 100); t.att = a;
       t.perf = r1(M.reduce(function (x, m) { return x + (m.overall || 0); }, 0) / M.length);
-      t.index = r1((a.commit + t.perf + t.balance) / 3);
+      if (t.cdcQ) { t.cdcQ.cov = t.pct.cdc; t.cdcQ.score = r1(0.4 * Math.min(100, t.pct.cdc) + 0.4 * t.cdcQ.eff + 0.2 * t.cdcQ.spd); }
+      t.index = r1((a.commit + t.perf + t.balance + (t.cdcQ ? t.cdcQ.score : 0)) / (t.cdcQ ? 4 : 3));
       t.top = M.slice().sort(function (x, y) { return y.pct - x.pct; }).slice(0, 3).map(function (m) { return { id: m.id, name: m.name, name_en: m.name_en, pct: m.pct }; });
       M.sort(function (x, y) { return y.pct - x.pct; });
     });
