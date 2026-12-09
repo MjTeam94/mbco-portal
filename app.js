@@ -3103,7 +3103,7 @@
       n_send: 'إرسال البلاغ للمفتشين', n_auto: 'يسجَّل وقت البلاغ تلقائياً', n_read: '✓ تمت قراءة {n} حقول', n_noread: 'لم يتم التعرف على الحقول',
       fl_bus: 'رقم الحافلة *', fl_route: 'رقم المسار *', fl_dest: 'متجه إلى', fl_stationName: 'اسم المحطة', fl_stationUrl: 'رابط موقع المحطة', fl_type: 'نوع الحالة', fl_driverId: 'الرقم الوظيفي للسائق', fl_driverPhone: 'جوال السائق *', fl_driverName: 'اسم السائق', fl_opsName: 'مرحّل العمليات',
       // اللوحة
-      from: 'من', to: 'إلى', today: 'اليوم', yday: 'أمس', d7: 'آخر 7 أيام', d30: 'آخر 30 يوم', shift: 'الوردية', sh1: 'الأولى', sh2: 'الثانية', sh0: 'خارج الورديات', all: 'الكل', updated: 'آخر تحديث',
+      from: 'من', to: 'إلى', today: 'اليوم', yday: 'أمس', d7: 'آخر 7 أيام', d30: 'آخر 30 يوم', shift: 'الوردية', sh1: 'الأولى', sh2: 'الثانية', sh3: 'الثالثة', sh0: 'خارج الورديات', all: 'الكل', updated: 'آخر تحديث',
       d_total: 'إجمالي البلاغات', d_closed: 'مغلقة', d_open: 'مفتوحة', d_remote: 'أُغلقت عن بُعد', d_fines: 'مخالفات محررة', d_take: 'متوسط زمن الاستلام', d_arrive: 'متوسط زمن الوصول', d_close: 'متوسط مدة الحالة',
       d_takeR: 'الاستلام خلال {m} د', d_arrR: 'الوصول خلال {m} د', d_patrol: 'استدعاء الدوريات', d_pavg: 'متوسط وصول الدوريات', d_nt: 'أُغلقت دون استلام', d_pax: 'عدد الركاب', d_canc: 'ملغاة (غير محتسبة)', target: 'الهدف',
       c_trend: 'البلاغات اليومية', c_hour: 'البلاغات حسب ساعة اليوم', c_out: 'النتائج', c_station: 'حسب المحطة', c_route: 'حسب المسار', c_emp: 'حسب المفتش', c_src: 'مصدر البلاغ', c_shift: 'حسب الوردية', c_bus: 'الحافلات المتكررة', c_tresp: 'متوسط زمن الاستلام حسب الساعة',
@@ -3155,7 +3155,7 @@
       n_t: 'Register a new case', n_1: '1) Paste the case message as is', n_1h: 'Same format as the WhatsApp message; fields fill automatically.', n_parse: 'Read message', n_2: '2) Review and send',
       n_send: 'Send to inspectors', n_auto: 'Report time is recorded automatically', n_read: '✓ {n} fields read', n_noread: 'No fields recognised',
       fl_bus: 'Bus no. *', fl_route: 'Route *', fl_dest: 'Heading to', fl_stationName: 'Station name', fl_stationUrl: 'Station location link', fl_type: 'Case type', fl_driverId: 'Driver ID', fl_driverPhone: 'Driver phone *', fl_driverName: 'Driver name', fl_opsName: 'Operations dispatcher',
-      from: 'From', to: 'To', today: 'Today', yday: 'Yesterday', d7: 'Last 7 days', d30: 'Last 30 days', shift: 'Shift', sh1: 'First', sh2: 'Second', sh0: 'Off-shift', all: 'All', updated: 'Updated',
+      from: 'From', to: 'To', today: 'Today', yday: 'Yesterday', d7: 'Last 7 days', d30: 'Last 30 days', shift: 'Shift', sh1: 'First', sh2: 'Second', sh3: 'Third', sh0: 'Off-shift', all: 'All', updated: 'Updated',
       d_total: 'Total cases', d_closed: 'Closed', d_open: 'Open', d_remote: 'Closed remotely', d_fines: 'Fines issued', d_take: 'Avg. pickup time', d_arrive: 'Avg. arrival time', d_close: 'Avg. case duration',
       d_takeR: 'Picked up within {m} m', d_arrR: 'Arrived within {m} m', d_patrol: 'Patrol calls', d_pavg: 'Avg. patrol arrival', d_nt: 'Closed without pickup', d_pax: 'Passengers', d_canc: 'Cancelled (excluded)', target: 'Target',
       c_trend: 'Daily cases', c_hour: 'Cases by hour', c_out: 'Outcomes', c_station: 'By station', c_route: 'By route', c_emp: 'By inspector', c_src: 'Case source', c_shift: 'By shift', c_bus: 'Repeat buses', c_tresp: 'Avg. pickup time by hour',
@@ -3323,7 +3323,7 @@
   }
   function cdFilters() {
     var C = st.cdc, D = C.d, sh = document.getElementById('cSh'), em = document.getElementById('cEmp'); if (!sh || !D) return;
-    sh.innerHTML = '<option value="">' + cd('all') + '</option>' + ['1', '2', '0'].map(function (c) { return '<option value="' + c + '"' + (C.sh === c ? ' selected' : '') + '>' + cd('sh' + c) + '</option>'; }).join('');
+    sh.innerHTML = '<option value="">' + cd('all') + '</option>' + ['1', '2', '3', '0'].map(function (c) { return '<option value="' + c + '"' + (C.sh === c ? ' selected' : '') + '>' + cd('sh' + c) + '</option>'; }).join('');
     var seen = {}, list = []; D.rows.forEach(function (r) { var id = r.emp || r.empName; if (id && !seen[id]) { seen[id] = 1; list.push({ id: id, n: st.lang === 'en' ? tr(r.empName || id) : (r.empName || id) }); } });
     list.sort(function (a, b) { return String(a.n).localeCompare(String(b.n), 'ar'); });
     em.innerHTML = '<option value="">' + cd('all') + '</option>' + list.map(function (e) { return '<option value="' + esc(e.id) + '"' + (C.emp === e.id ? ' selected' : '') + '>' + esc(e.n) + '</option>'; }).join('');
