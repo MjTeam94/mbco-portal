@@ -794,7 +794,7 @@
     { k: 'full', ic: 'reports', day: 1 }, { k: 'short', ic: 'home', day: 1 },
     { k: 'drivers', ic: 'car', day: 1, sec: 'a' }, { k: 'its', ic: 'alert', day: 1, sec: 'b' },
     { k: 'cdc', ic: 'cdc', day: 1, sec: 'c' }, { k: 'hot', ic: 'ins', day: 1, sec: 'd' },
-    { k: 'att', ic: 'att', period: 1 }, { k: 'sup', ic: 'people', period: 1 }
+    { k: 'att', ic: 'att', period: 1 }, { k: 'sup', ic: 'people', period: 1 }, { k: 'month', ic: 'reports', period: 1 }
   ];
   function repT(k) { for (var i = 0; i < REP_TYPES.length; i++) if (REP_TYPES[i].k === k) return REP_TYPES[i]; return REP_TYPES[0]; }
   function repType() { var k = st.repType || ls.get('mbco_rep') || 'full'; return repT(k).k; }
@@ -850,6 +850,8 @@
     var h = '<div class="reptool noprint"><div><h1 style="margin:0;font-size:22px">' + t('rep_page') + '</h1><div class="muted" style="font-size:13px">' + t(T.day ? 'rep_hint' : 'rep_hint_p') + '</div></div><span class="spacer"></span>' +
       (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') +
       '<span id="repStatus" class="muted" role="status" style="font-size:13px"></span>' +
+      (ty === 'month' ? '<div class="seg" role="group" aria-label="' + esc(t('mr_lang')) + '">' + [['en', 'English'], ['ar', 'عربي']].map(function (x) { var on = (st.mrLang || 'en') === x[0]; return '<button type="button" data-mrl="' + x[0] + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<button type="button" class="btn primary" id="repWord">' + icon('download') + t('rep_word') + '</button>' : '') +
       '<button type="button" class="btn" id="repDl">' + icon('download') + t('rep_download') + '</button>' +
       '<button type="button" class="btn primary" id="repSend">' + icon('send') + t('rep_send') + '</button></div>';
     h += '<div class="reptypes noprint" role="tablist" aria-label="' + esc(t('rep_type')) + '">' + REP_TYPES.map(function (x) {
@@ -883,6 +885,18 @@
     var f = document.getElementById('rpFrom'), to = document.getElementById('rpTo');
     if (f) f.onchange = function () { if (f.value) { st.repFrom = f.value; loadReports(); } };
     if (to) to.onchange = function () { if (to.value) { st.repTo = to.value; loadReports(); } };
+    main.querySelectorAll('[data-mrl]').forEach(function (b) { b.onclick = function () { st.mrLang = b.getAttribute('data-mrl'); ls.set('mbco_mrl', st.mrLang); loadReports(); }; });
+    var wb = document.getElementById('repWord');   // 2.23: التقرير الشهري Word
+    if (wb) wb.onclick = function () {
+      var cur = st.repCur; if (!cur || cur.meta.notReady || !cur.meta.data || !window.MBCO_MONTHREP) { toast(t('rep_wait')); return; }
+      var stt = document.getElementById('repStatus'); wb.disabled = true; if (stt) stt.textContent = t('rep_making');
+      window.MBCO_MONTHREP.docx(cur.meta.data, mrOpts()).then(function (blob) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = window.MBCO_MONTHREP.fileName(cur.meta.data, mrOpts().lang, 'docx');
+        window.__lastDocx = { name: a.download, size: blob.size, blob: blob };
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        if (stt) stt.textContent = t('rep_word_ok');
+      }).catch(function (e) { toast(errText(e)); if (stt) stt.textContent = ''; }).then(function () { wb.disabled = false; });
+    };
     var sb = document.getElementById('repSend'); if (sb) sb.onclick = function () { makeReport(true); };
     var db = document.getElementById('repDl'); if (db) db.onclick = function () { makeReport(false); };
   }
@@ -941,11 +955,18 @@
   }
 
   /* ---------- تقارير الفترات ---------- */
+  function mrOpts() { var lang = st.mrLang || ls.get('mbco_mrl') || 'en'; return { lang: lang, esc: esc, tr: function (v) { return lang === 'en' ? tr(v) : v; } }; }
   function loadPeriodRep(ty) {
     var main = document.getElementById('main'), R = repRange(), mk = ty + '|' + R.from + '|' + R.to;
     st.repData = st.repData || {};
     var draw = function (D) {
       if (route() !== 'reports' || repType() !== ty || !D) return;
+      if (ty === 'month') {   // 2.23: التقرير الشهري للإدارة (portal/monthrep.js)
+        if (!window.MBCO_MONTHREP) { failBox(main, new Error('monthrep.js'), function () { loadPeriodRep(ty); }); return; }
+        var o = mrOpts();
+        repDraw(main, ty, window.MBCO_MONTHREP.pages(D, o), { file: window.MBCO_MONTHREP.fileName(D, o.lang, 'pdf'), caption: window.MBCO_MONTHREP.caption(D, o), date: D.to, data: D });
+        return;
+      }
       var pages = ty === 'att' ? repAttPages(D) : repSupPages(D);
       var cap = ty === 'att' ? repAttCaption(D) : repSupCaption(D);
       repDraw(main, ty, pages, { file: 'MBCO-' + (ty === 'att' ? 'Attendance' : 'Supervisors') + '-' + D.from + '_' + D.to + '.pdf', caption: cap, date: D.to });
@@ -954,7 +975,7 @@
     if (mem && !force) { draw(mem.d); if (Date.now() - mem.at < 120000) return; }
     else repDraw(main, ty, ['<section class="card"><div class="loading"><div class="spin"></div>' + t('loading') + '</div></section>'], { file: '', caption: '', notReady: true });
     setSync(true);
-    api(ty === 'att' ? 'repAtt' : 'repSup', { from: R.from, to: R.to, fresh: !!force }).then(function (j) {
+    api(ty === 'att' ? 'repAtt' : ty === 'month' ? 'repMonth' : 'repSup', { from: R.from, to: R.to, fresh: !!force }).then(function (j) {
       if (j.data && j.data.dict) addDict(j.data.dict);
       st.repData[mk] = { d: j.data, at: Date.now() };
       var R2 = repRange(); if (R2.from === R.from && R2.to === R.to) draw(j.data);
