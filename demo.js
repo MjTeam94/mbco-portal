@@ -741,7 +741,7 @@ window.MBCO_DEMO = (function () {
     outcomes.push({ k: 'none', n: closedAcc - used });
     var fineN = outcomes[1].n;
     // المخالفات: من بلاغات العمليات = نتيجة «مخالفة» في البلاغات
-    var types = [['عدم تقديم تذكرة صالحة', 0.86, 200], ['عدم إثبات الهوية', 0.07, 200], ['وضع القدم على المقعد', 0.04, 100], ['التدخين', 0, 200]], left = Vn, vioTypes = [], vioFines = {}, fines = 0;
+    var types = [['عدم تقديم تذكرة صالحة', 0.86, 200], ['عدم إثبات الهوية', 0.07, 200], ['وضع القدم على المقعد', 0.04, 100], ['__other', 0, 0]], left = Vn, vioTypes = [], vioFines = {}, fines = 0;
     types.forEach(function (ty, i) { var n = i === types.length - 1 ? left : Math.round(Vn * ty[1]); left -= n; vioTypes.push({ k: ty[0], n: n }); vioFines[ty[0]] = n * ty[2]; fines += n * ty[2]; });
     var stn = { buses: S, compliant: Math.round(S * 0.81) }; stn.withIssues = S - stn.compliant; stn.compliantRate = Math.round(stn.compliant / S * 1000) / 10;
     var items = [['chk_clean', 'النظافة', 0.06], ['chk_reader', 'قارئ التذاكر', 0.05], ['chk_screens', 'الشاشات', 0.04], ['chk_uniform', 'زي السائق', 0.03], ['chk_cameras', 'الكاميرات', 0.02], ['chk_boarding', 'السماح بالصعود دون تذاكر', 0.01]]
@@ -754,6 +754,8 @@ window.MBCO_DEMO = (function () {
         arrived: field, arrWithin: arrWithin, takeN: acc, takeWithin: takeWithin, patrol: Math.round(C * 0.05), closeRate: 0, acceptRate: 0, arrRate: 0, takeRate: 0, avgArrive: 19, avgTake: 4 },
       targets: { takeMin: 10, arriveMin: 30 }, items: items, outcomes: outcomes, outcomeNames: {}, vioFines: vioFines,
       shifts: { '1': s1, '2': s2, '3': C - s1 - s2, '0': 0 },
+      unlisted: (vioFines.__other === 0 && vioTypes[3].n) ? [{ k: 'الاكل داخل الحافلة', n: vioTypes[3].n }] : [],
+      check: { vioLive: Vn, finesLive: fines, vioArc: 0, finesArc: 0, insLive: E.buses, insArc: 0, rdyLive: stn.buses, rdyArc: 0, cdcLive: C, cdcArc: 0 },
       top: { noTRoutes: [{ k: '7A', n: Math.round(E.noT * 0.18) }, { k: '3', n: Math.round(E.noT * 0.14) }, { k: '11', n: Math.round(E.noT * 0.11) }], insRoutes: [], vioTypes: vioTypes.filter(function (v) { return v.n > 0; }),
         vioRoutes: [], cdcRoutes: [{ k: '7A', n: Math.round(C * 0.2) }, { k: '1', n: Math.round(C * 0.13) }, { k: '5', n: Math.round(C * 0.1) }], stations: [] },
       routesCovered: 13, daily: daily, busiest: [], busyCdc: busy, activeDays: daily.length, archive: false };

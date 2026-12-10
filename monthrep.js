@@ -17,7 +17,7 @@
       t_pax: 'Passengers Checked', t_vio: 'Violations Issued', t_vtypes: 'Violations by Type', t_stn: 'Buses Inspected at Stations', t_items: 'Findings by Inspection Item', t_status: 'Case Status',
       t_resp: 'Response Times', t_out: 'Outcome of Cases Closed After Acceptance', t_shift: 'Cases by Shift',
       e_buses: 'Buses inspected', e_pax: 'Passengers checked', e_valid: 'With a valid ticket', e_noT: 'Without a ticket',
-      v_total: 'Violations issued', v_cdc: 'On CDC cases (outcalls)', v_field: 'During field inspections', v_police: 'With police support (of all violations)', v_fines: 'Total fines value',
+      v_total: 'Violations issued', v_cdc: 'On CDC cases (outcalls)', v_field: 'During field inspections', v_police: 'With police support (of all violations)', v_fines: 'Total fines value', v_unlisted: 'Other (type not in the violations list)',
       vtype: 'Violation Type', cases: 'Cases', value: 'Value (SAR)', sar: 'SAR',
       r_buses: 'Buses inspected', r_ok: 'Fully compliant', r_bad: 'With one or more findings', item: 'Inspection Item', checked: 'Buses Checked', nok: 'Non-compliant',
       items_note: 'A bus can have more than one finding, so the item counts add up to more than the number of buses with findings.',
@@ -42,7 +42,7 @@
       t_pax: 'الركاب المفحوصون', t_vio: 'المخالفات المحررة', t_vtypes: 'المخالفات حسب النوع', t_stn: 'الحافلات المفحوصة في المحطات', t_items: 'الملاحظات حسب بند الفحص', t_status: 'حالة البلاغات',
       t_resp: 'أزمنة الاستجابة', t_out: 'نتائج البلاغات المغلقة بعد الاستلام', t_shift: 'البلاغات حسب الوردية',
       e_buses: 'الحافلات المفحوصة', e_pax: 'الركاب المفحوصون', e_valid: 'بتذكرة صالحة', e_noT: 'بدون تذكرة',
-      v_total: 'المخالفات المحررة', v_cdc: 'على بلاغات العمليات', v_field: 'أثناء الفحص الميداني', v_police: 'بمساندة الدوريات (من كل المخالفات)', v_fines: 'إجمالي قيمة المخالفات',
+      v_total: 'المخالفات المحررة', v_cdc: 'على بلاغات العمليات', v_field: 'أثناء الفحص الميداني', v_police: 'بمساندة الدوريات (من كل المخالفات)', v_fines: 'إجمالي قيمة المخالفات', v_unlisted: 'أخرى (نوع غير مدرج في اللائحة)',
       vtype: 'نوع المخالفة', cases: 'العدد', value: 'القيمة (ريال)', sar: 'ريال',
       r_buses: 'الحافلات المفحوصة', r_ok: 'مطابقة بالكامل', r_bad: 'عليها ملاحظة واحدة أو أكثر', item: 'بند الفحص', checked: 'حافلات تم فحصها', nok: 'غير مطابق',
       items_note: 'قد تحمل الحافلة الواحدة أكثر من ملاحظة، لذا يتجاوز مجموع البنود عدد الحافلات التي عليها ملاحظات.',
@@ -60,13 +60,14 @@
   };
   var MON = { en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'] };
 
-  /* لائحة المخالفات المعتمدة (19) بالإنجليزي – الاسم المختصر نفسه حق تبويب ViolationTypes */
+  /* لائحة المخالفات المعتمدة (20) بالإنجليزي – الاسم المختصر نفسه حق تبويب ViolationTypes */
   var VIO_EN = { 'عدم إثبات الهوية': 'Failure to prove identity', 'حمل مواد ذات روائح كريهة': 'Carrying strong-smelling materials', 'حيوانات خارج الصندوق المخصص': 'Animals outside designated carrier',
     'النوم في مكان يُحظر فيه النوم': 'Sleeping in a prohibited area', 'إضرار بالحافلة أو المرافق': 'Damage to bus or facilities', 'عدم تقديم تذكرة صالحة': 'Failure to present a valid ticket',
     'عدم إثبات استحقاق التذكرة الخاصة': 'Failure to prove eligibility for a special ticket', 'دراجات أو ألواح تزلج': 'Bicycles or skateboards', 'حقائب في غير أماكنها': 'Luggage outside designated areas',
     'إشغال مقاعد ذوي الإعاقة وكبار السن': 'Occupying seats for disabled / elderly passengers', 'الوصول بالتسلق أو القفز': 'Boarding by climbing or jumping', 'إلهاء أو تشتيت السائق': 'Distracting the driver',
     'الوصول لمناطق غير مسموحة': 'Accessing restricted areas', 'إزعاج المستفيدين والموظفين': 'Disturbing passengers or staff', 'إغلاق المداخل والممرات': 'Blocking entrances and aisles',
-    'التدخين': 'Smoking', 'وضع القدم على المقعد': 'Feet on seats', 'الدخول والحافلة ممتلئة': 'Boarding a full bus', 'وسائل نقل صغيرة ذات عجلات': 'Small wheeled transport devices' };
+    'التدخين': 'Smoking', 'وضع القدم على المقعد': 'Feet on seats', 'الدخول والحافلة ممتلئة': 'Boarding a full bus', 'وسائل نقل صغيرة ذات عجلات': 'Small wheeled transport devices',
+    'الأكل والشرب داخل الحافلة': 'Eating or drinking on the bus' };
   function fmt(n) { return n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US'); }
   function pc(a, b) { return b ? (Math.round(a / b * 1000) / 10).toFixed(1) + '%' : '—'; }
   function lastDay(ym) { var y = +ym.slice(0, 4), m = +ym.slice(5, 7); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
@@ -89,7 +90,7 @@
     var lang = o.lang === 'ar' ? 'ar' : 'en', T = L[lang], P = periodLabel(D, lang), E = D.enf, V = D.vio, S = D.stn, C = D.cdc, en = lang === 'en';
     var acts = [[T.a_ins, E.buses], [T.a_rdy, S.buses], [T.a_vio, V.n], [T.a_cdc, C.received]];
     var tot = acts.reduce(function (a, x) { return a + x[1]; }, 0);
-    var name = function (x) { return trf(o, x); }, sar = function (n) { return en ? 'SAR ' + fmt(n) : fmt(n) + ' ' + T.sar; };
+    var name = function (x) { return x === '__other' ? T.v_unlisted : trf(o, x); }, sar = function (n) { return en ? 'SAR ' + fmt(n) : fmt(n) + ' ' + T.sar; };
     var mm = function (s, m) { return s.replace('{m}', m); }, B = [];
     // 1) الملخص
     var sum = [];
@@ -395,5 +396,25 @@
     return '📊 MBCO · ' + K.T.docTitle + '\n📅 ' + K.P.short + '\n' + K.T.a_ins + ': ' + fmt(E.buses) + ' · ' + K.T.e_pax + ': ' + fmt(E.pax) + ' (' + K.T.e_noT + ': ' + fmt(E.noT) + ')\n' +
       K.T.a_vio + ': ' + fmt(D.vio.n) + ' · ' + K.T.a_rdy + ': ' + fmt(D.stn.buses) + '\n' + K.T.a_cdc + ': ' + fmt(C.received) + ' · ' + K.T.c_closed + ': ' + fmt(C.closed) + ' (' + pc(C.closed, C.received) + ')';
   }
-  window.MBCO_MONTHREP = { pages: pages, docx: docx, caption: caption, fileName: fileName, _t: { content: content, periodLabel: periodLabel } };
+  /* 2.23.1: صندوق المطابقة – يطلع في المعاينة بس (مو في Word ولا PDF): أرقام يقارنها المسؤول مع الشيت مباشرة */
+  function checkBox(D, o) {
+    var e = (o && o.esc) || function (x) { return String(x); }, C = D.check || {}, V = D.vio || {};
+    var li = function (a, b) { return '<li>' + a + ': <b class="num">' + b + '</b></li>'; };
+    var h = '<div class="card mrchk noprint" id="mrCheck"><div class="chead"><span class="bar4"></span><h2>🔎 مطابقة الأرقام مع الشيت</h2></div>' +
+      '<p class="muted">التقرير يقرأ نفس بيانات صفحتي الفحص وبلاغات العمليات (بدون الحالات الملغاة). للتأكد افتح شيت «Inspection and Violations» وفلتر عمود «اليوم التشغيلي» من <b class="ltr num">' + e(D.from) + '</b> إلى <b class="ltr num">' + e(D.to) + '</b>:</p><ul>' +
+      li('ENF_Violations — عدد الصفوف', fmt(C.vioLive)) + li('ENF_Violations — مجموع عمود «قيمة المخالفة»', fmt(C.finesLive)) +
+      li('ENF_Inspections — عدد الصفوف', fmt(C.insLive)) + li('STN_Readiness — عدد الصفوف', fmt(C.rdyLive)) +
+      li('بلاغات العمليات المستلمة (نظام CDC)', fmt(C.cdcLive)) + '</ul>' +
+      (C.vioArc || C.insArc || C.rdyArc || C.cdcArc ? '<p class="muted">ومن أرشيف 2026 (قبل بداية النظام): مخالفات ' + fmt(C.vioArc) + ' بقيمة ' + fmt(C.finesArc) + ' · فحص تذاكر ' + fmt(C.insArc) + ' · محطات ' + fmt(C.rdyArc) + ' · بلاغات ' + fmt(C.cdcArc) + '</p>' : '');
+    var U = D.unlisted || [];
+    if (U.length) {
+      var n = U.reduce(function (a, x) { return a + x.n; }, 0);
+      h += '<div class="mrwarn">⚠️ <b>' + fmt(n) + ' مخالفة نوعها مكتوب يدوياً ومو من اللائحة</b>، وتطلع في التقرير سطر واحد «أخرى» بدون قيمة:<ul>' +
+        U.map(function (x) { return '<li>' + e(x.k) + ' <span class="num">×' + fmt(x.n) + '</span></li>'; }).join('') +
+        '</ul>صحّحها قبل ما ترسل التقرير: في نظام الفحص شغّل <code>fixViolationTypes</code> للمعاينة ثم <code>fixViolationTypesApply</code>، وبعدها حدّث التقرير.</div>';
+    }
+    return h + '</div>';
+  }
+
+  window.MBCO_MONTHREP = { pages: pages, checkBox: checkBox, docx: docx, caption: caption, fileName: fileName, _t: { content: content, periodLabel: periodLabel } };
 })();

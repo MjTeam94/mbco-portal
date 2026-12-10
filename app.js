@@ -873,7 +873,7 @@
 
   function repDraw(main, ty, pages, meta) {
     st.repCur = { ty: ty, pages: pages, meta: meta };
-    main.innerHTML = repToolbar(ty) + '<div class="sheet" id="reportSheet">' + pages.map(function (p, i) {
+    main.innerHTML = repToolbar(ty) + (meta.pre || '') + '<div class="sheet" id="reportSheet">' + pages.map(function (p, i) {
       return (i ? '<div class="pgsep noprint"><span>' + tf('rep_pg', { n: i + 1 }) + '</span></div>' : '') + '<div class="reppage">' + p + '</div>';
     }).join('') + '</div>';
     main.querySelectorAll('[data-rtype]').forEach(function (b) {
@@ -964,7 +964,7 @@
       if (ty === 'month') {   // 2.23: التقرير الشهري للإدارة (portal/monthrep.js)
         if (!window.MBCO_MONTHREP) { failBox(main, new Error('monthrep.js'), function () { loadPeriodRep(ty); }); return; }
         var o = mrOpts();
-        repDraw(main, ty, window.MBCO_MONTHREP.pages(D, o), { file: window.MBCO_MONTHREP.fileName(D, o.lang, 'pdf'), caption: window.MBCO_MONTHREP.caption(D, o), date: D.to, data: D });
+        repDraw(main, ty, window.MBCO_MONTHREP.pages(D, o), { file: window.MBCO_MONTHREP.fileName(D, o.lang, 'pdf'), caption: window.MBCO_MONTHREP.caption(D, o), date: D.to, data: D, pre: window.MBCO_MONTHREP.checkBox ? window.MBCO_MONTHREP.checkBox(D, o) : '' });
         return;
       }
       var pages = ty === 'att' ? repAttPages(D) : repSupPages(D);

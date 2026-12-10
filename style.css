@@ -843,3 +843,9 @@ body.kpprint #kpPrint .tmsheet{zoom:1!important;width:297mm;height:210mm;border-
 .mrtbl td.mrl2{padding-inline-start:52px!important;color:var(--muted)}
 .mrtbl td.mrl2::before{content:"–– "}
 .mrtbl tr.mrb td{font-weight:700}
+/* 2.23.1: مطابقة أرقام التقرير الشهري (معاينة فقط) */
+.mrchk{margin:0 0 14px}
+.mrchk ul{margin:6px 0 8px;padding-inline-start:20px;line-height:1.9}
+.mrwarn{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);line-height:1.8}
+.mrwarn code{direction:ltr;unicode-bidi:embed;background:rgba(0,0,0,.18);padding:1px 6px;border-radius:5px}
+@media print{.mrchk{display:none!important}}
