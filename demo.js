@@ -773,7 +773,7 @@ window.MBCO_DEMO = (function () {
     else if (a === 'start') { c.started_at = now; lg(c, 'بدء الجلسة'); }
     else if (a === 'minutes' || a === 'end') { c.min_emp = p.min_emp; c.min_rep = p.min_rep; c.min_guide = p.min_guide; if (a === 'end') { c.ended_at = now; c.status = 'decide'; } lg(c, a === 'end' ? 'نهاية الجلسة' : 'حفظ المحضر'); }
     else if (a === 'decide') {
-      if (!p.verdict || !p.act) return fail('badinput'); if (!String(p.note || '').trim()) return fail('اكتب سبب القرار');
+      if (!p.verdict) return fail('اختر النتيجة: غير مذنب، أو مذنب ودرجتها'); if (!p.act) return fail('اختر الإجراء'); if (!String(p.note || '').trim()) return fail('اكتب سبب القرار');
       c.verdict = p.verdict; c.action = p.act; c.decision_note = p.note; c.decided_by = USER.name; c.decided_at = now;
       if (p.act === 'hr') { c.status = 'hr'; c.hr_ref = 'HR-2026-' + ('000' + (++D.hrN)).slice(-4); c.mail_subject = 'تحويل حالة توجيه وإرشاد ' + c.hr_ref + ' · ' + c.emp_name + ' (' + c.emp_id + ') · ' + c.category; c.mail_body = '(وضع العرض) نص الإيميل الكامل يطلع من الـ Hub بقالب SESSION_HR.'; } else c.status = 'closed';
       lg(c, 'القرار · إبلاغ الطرفين');

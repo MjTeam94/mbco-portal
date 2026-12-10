@@ -29,7 +29,7 @@
       recNote: 'بعد الضغط ينسجل الإنذار في سجل الموظف ويطبّق أثره على KPI. المسودة ما تنحسب.', pickEmp: 'اختر موظف',
       rec_types: 'الإنذارات الحالية حسب النوع', rec_all: 'كل السجلات', active: 'فعّال', expired: 'ساقط',
       st_month: 'حسب الشهر', st_type: 'حسب النوع', st_cat: 'أكثر التصنيفات', st_status: 'حسب الحالة', noBot: 'GDC_BOT_TOKEN مو مضبوط: الإشعارات ما بتطلع للموظفين.',
-      ord: ['', 'أول', 'ثاني', 'أخير'], loading: 'جاري التحميل…', archive: 'سجل سابق', source: 'المصدر', src_bot: 'بوت الروستر', src_portal: 'البوابة', src_email: 'إيميل', src_archive: 'سجل سابق'
+      ord: ['', 'أول', 'ثاني', 'أخير'], loading: 'جاري التحميل…', archive: 'سجل سابق', needV: 'اختر النتيجة: غير مذنب، أو مذنب ودرجتها', needA: 'اختر الإجراء', needWhy: 'اكتب سبب القرار', noHr: 'غير مذنب ما يتحوّل لـ HR', source: 'المصدر', src_bot: 'بوت الروستر', src_portal: 'البوابة', src_email: 'إيميل', src_archive: 'سجل سابق'
     },
     en: {
       t_cases: 'Cases', t_mail: 'Admin email', t_rec: 'Employee record', t_stats: 'Statistics', t_mine: 'My reports',
@@ -55,7 +55,7 @@
       recNote: 'Recording adds it to the employee record and applies the KPI effect. Drafts do not count.', pickEmp: 'Choose employee',
       rec_types: 'Current warnings by type', rec_all: 'All records', active: 'active', expired: 'expired',
       st_month: 'By month', st_type: 'By type', st_cat: 'Top categories', st_status: 'By status', noBot: 'GDC_BOT_TOKEN missing: employees will not get notifications.',
-      ord: ['', '1st', '2nd', 'final'], loading: 'Loading…', archive: 'Previous record', source: 'Source', src_bot: 'Roster bot', src_portal: 'Portal', src_email: 'Email', src_archive: 'Previous record'
+      ord: ['', '1st', '2nd', 'final'], loading: 'Loading…', archive: 'Previous record', needV: 'Choose the verdict', needA: 'Choose the action', needWhy: 'Write the reason', noHr: 'Not at fault cannot go to HR', source: 'Source', src_bot: 'Roster bot', src_portal: 'Portal', src_email: 'Email', src_archive: 'Previous record'
     }
   };
   function g(k) { var L = TXT[X.lang()] || TXT.ar; return L[k] !== undefined ? L[k] : TXT.ar[k] !== undefined ? TXT.ar[k] : k; }
@@ -287,7 +287,11 @@
     var at = val('gdAt'); if (at) p.at = at.replace('T', ' ').slice(0, 16);
     p.place = val('gdPl'); p.note = val('gdNt');
     if (a === 'minutes' || a === 'end') { p.min_emp = val('gdM1'); p.min_rep = val('gdM2'); p.min_guide = val('gdM3'); }
-    if (a === 'decide') { var v = document.querySelector('input[name=gdV]:checked'), ac = document.querySelector('input[name=gdA]:checked'); p.verdict = v ? v.value : ''; p.act = ac ? ac.value : ''; p.note = val('gdWhy'); }
+    if (a === 'decide') {
+      var v = document.querySelector('input[name=gdV]:checked'), ac = document.querySelector('input[name=gdA]:checked'); p.verdict = v ? v.value : ''; p.act = ac ? ac.value : ''; p.note = val('gdWhy');
+      var miss = !p.verdict ? 'needV' : !p.act ? 'needA' : !p.note.trim() ? 'needWhy' : p.verdict === 'innocent' && p.act === 'hr' ? 'noHr' : '';
+      if (miss) { X.toast(g(miss)); var el = miss === 'needWhy' ? document.getElementById('gdWhy') : document.querySelector('input[name=' + (miss === 'needA' || miss === 'noHr' ? 'gdA' : 'gdV') + ']'); if (el) { el.focus(); var fs = el.closest('fieldset'); if (fs) { fs.classList.add('gdneed'); setTimeout(function () { fs.classList.remove('gdneed'); }, 2500); } } return; }
+    }
     if (a === 'hrdone') p.note = val('gdHr');
     if (a === 'reopen' && !confirm(g('reopenQ'))) return;
     btn.disabled = true;
