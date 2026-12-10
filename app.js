@@ -158,7 +158,8 @@
     upload: 'M12 16V5M7 10l5-5 5 5M5 20h14',
     external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     send: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
-    drvc: 'M4 5h16v11H9l-5 4zM12 8v3M12 13.5h.01'
+    drvc: 'M4 5h16v11H9l-5 4zM12 8v3M12 13.5h.01',
+    guide: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4'
   };
   function icon(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>'; }
 
@@ -4977,6 +4978,12 @@
     var title = '<div class="pagehead"><div><h1>' + esc(st.lang === 'en' ? sec.en : sec.ar) + '</h1></div>' + modeSwitch(key, mode) +
       (mode === 'ctl' ? '<button type="button" class="btn sm hide noprint" id="ctlNew">' + icon('external') + t('ctl_newwin') + '</button>' : '') +
       (DEMO ? '<span class="notice">' + t('demo') + '</span>' : '') + '</div>';
+    if (key === 'guide') {   // 2.22: التوجيه والإرشاد (portal/guide.js)
+      main.innerHTML = title + '<div class="ctlnative" id="gdWrap"></div>';
+      if (!window.MBCO_GUIDE) { document.getElementById('gdWrap').innerHTML = '<div class="ctlmsg"><p>guide.js ناقص – ارفعه مع ملفات البوابة.</p></div>'; return; }
+      window.MBCO_GUIDE.render(document.getElementById('gdWrap'), { api: api, esc: esc, toast: toast, errText: errText, icon: icon, setSync: setSync, failBox: failBox, route: route, lang: function () { return st.lang; } });
+      return;
+    }
     if (key === 'drvc') {   // v2.11: شكاوى ومقترحات السائقين
       main.innerHTML = title + '<div class="ctlnative" id="drvWrap"></div>';
       renderDrv(document.getElementById('drvWrap'));
