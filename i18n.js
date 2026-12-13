@@ -164,7 +164,7 @@ window.MBCO_DATA_EN = {
     // مؤشرات الالتزام والأنظمة
     'الحضور': 'Attendance', 'التوزيع قبل بداية الوردية': 'Distribution before shift start',
     'طلبات عولجت قبل التصعيد': 'Requests handled before escalation', 'تسليم السيارة بنفسه': 'Vehicle returned by holder', 'بلاغات فعالة': 'Effective reports', 'الزاهر': 'Al Zaher', 'المنصور': 'Al Mansour', 'النوارية': 'Al Nawariyah', 'العزيزية': 'Al Aziziyah', 'الأحوال المدنية': 'Civil Affairs', 'منسق أ': 'Dispatcher A', 'منسق ب': 'Dispatcher B', 'منسق ج': 'Dispatcher C', 'سائق تجريبي 1': 'Test Driver 1', 'سائق تجريبي 2': 'Test Driver 2', 'سائق تجريبي 3': 'Test Driver 3', 'سائق تجريبي 4': 'Test Driver 4', 'سائق تجريبي 5': 'Test Driver 5', 'سائق تجريبي 6': 'Test Driver 6', 'سائق تجريبي 7': 'Test Driver 7', 'سائق تجريبي 8': 'Test Driver 8', 'سائق تجريبي 9': 'Test Driver 9',
-    'الروستر': 'Roster', 'إدارة الأسطول': 'Carlog', 'جدول الشفتات': 'Roster', 'توزيع الموظفين': 'Staff distribution', 'الحضور والغياب': 'Attendance', 'مسؤول الوردية (TL)': 'Shift lead (TL)', 'موظفين موزعين': 'Staff distributed', 'ثابتين في نفس الموقع': 'Fixed at one location', 'يتنقلون بين المواقع': 'Rotating', 'بنود توزيع': 'Distribution items', 'قطار الحرمين': 'Haramain train', 'جبل الكعبة': 'Jabal Al-Kaaba', 'التنعيم': 'Al-Tanaeem', 'المروة': 'Al-Marwah', 'انسحاب': 'Withdrawal', 'استئذان': 'Permission', 'أوف': 'Off', 'غائب': 'Absent', 'حاضر': 'Present', 'إجازة': 'Leave', 'بلاغات العمليات': 'Operations cases', 'الإجازات': 'Leaves', 'الإجازات · 7 أيام': 'Leaves · 7 days', 'Carlog · 7 أيام': 'Carlog · 7 days', 'الربط': 'Link',
+    'الروستر': 'Roster', 'إدارة الأسطول': 'Carlog', 'جدول الشفتات': 'Roster', 'توزيع الموظفين': 'Staff distribution', 'الحضور والغياب': 'Attendance', 'مسؤول الوردية (TL)': 'Shift lead (TL)', 'موظفين موزعين': 'Staff distributed', 'ثابتين في نفس الموقع': 'Fixed at one location', 'يتنقلون بين المواقع': 'Rotating', 'بنود توزيع': 'Distribution items', 'قطار الحرمين': 'Haramain train', 'جبل الكعبة': 'Jabal Al-Kaaba', 'التنعيم': 'Al-Tanaeem', 'المروة': 'Al-Marwah', 'أجياد': 'Ajyad', 'انسحاب': 'Withdrawal', 'استئذان': 'Permission', 'أوف': 'Off', 'غائب': 'Absent', 'حاضر': 'Present', 'إجازة': 'Leave', 'بلاغات العمليات': 'Operations cases', 'الإجازات': 'Leaves', 'الإجازات · 7 أيام': 'Leaves · 7 days', 'Carlog · 7 أيام': 'Carlog · 7 days', 'الربط': 'Link',
     'الفحص': 'Inspections',
     // نتائج CDC
     'إنزال الراكب': 'Passenger offloaded', 'مخالفة': 'Fine issued', 'تحرير مخالفة': 'Fine issued', 'تذكرة فعالة': 'Valid ticket',
@@ -208,7 +208,7 @@ window.MBCO_DATA_EN = {
     'تمركز محطة وسطية': 'Mid-route station post', 'فحص ميداني – تنقل بين الحافلات': 'Field inspection – bus hopping', 'فحص ميداني': 'Field inspection',
     'دعم فريق المحطات': 'Stations team support', 'محطة أخرى': 'Other station',
     // المحطات (أضف غيرها من تبويب Translations في الـ Hub)
-    'المروة': 'Al Marwah', 'قطار الحرمين': 'Haramain Train', 'جبل الكعبة': 'Jabal Al Kaaba', 'التنعيم': 'Al Taneem', 'الأحوال المدنية': 'Civil Affairs',
+    'المروة': 'Al Marwah', 'قطار الحرمين': 'Haramain Train', 'جبل الكعبة': 'Jabal Al Kaaba', 'التنعيم': 'Al Taneem', 'أجياد': 'Ajyad', 'الأحوال المدنية': 'Civil Affairs',
     'الزاهر': 'Al Zaher', 'البحيرات': 'Al Buhairat', 'المنصور': 'Al Mansour', 'النوارية': 'Al Nawariyah', 'العزيزية': 'Al Aziziyah',
     // مؤشرات صفحات الأقسام
     'عدد البلاغات': 'Cases', 'متوسط الوصول (د)': 'Avg. arrival (min)', 'مخالفات محررة': 'Fines issued', 'فحوصات': 'Inspections',
