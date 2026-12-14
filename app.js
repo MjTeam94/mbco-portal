@@ -139,6 +139,7 @@
     cdc: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
     ins: 'M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M9 13l2 2 4-4',
     car: 'M5 16h14M6 16l1.5-6h9L18 16M5 16v3h3v-3M16 16v3h3v-3',
+    ramadan: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5zM17 4l.6 1.4L19 6l-1.4.6L17 8l-.6-1.4L15 6l1.4-.6z',
     roster: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
     att: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4',
     leaves: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
@@ -5007,6 +5008,12 @@
       main.innerHTML = title + '<div class="ctlnative" id="gdWrap"></div>';
       if (!window.MBCO_GUIDE) { document.getElementById('gdWrap').innerHTML = '<div class="ctlmsg"><p>guide.js ناقص – ارفعه مع ملفات البوابة.</p></div>'; return; }
       window.MBCO_GUIDE.render(document.getElementById('gdWrap'), { api: api, esc: esc, toast: toast, errText: errText, icon: icon, setSync: setSync, failBox: failBox, route: route, lang: function () { return st.lang; } });
+      return;
+    }
+    if (key === 'ramadan') {   // 2.24: تشغيل رمضان (portal/ramadan.js)
+      main.innerHTML = title + '<div class="ctlnative" id="rmWrap"></div>';
+      if (!window.MBCO_RAMADAN) { document.getElementById('rmWrap').innerHTML = '<div class="ctlmsg"><p>ramadan.js ناقص – ارفعه مع ملفات البوابة.</p></div>'; return; }
+      window.MBCO_RAMADAN.render(document.getElementById('rmWrap'), { api: api, esc: esc, toast: toast, errText: errText, icon: icon, lang: function () { return st.lang; } });
       return;
     }
     if (key === 'drvc') {   // v2.11: شكاوى ومقترحات السائقين

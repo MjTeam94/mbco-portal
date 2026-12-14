@@ -2,7 +2,7 @@
 window.MBCO_DEMO = (function () {
   var SECTIONS = [
     ['home', 'الرئيسية', 'Home', ''], ['cdc', 'بلاغات العمليات', 'Operations cases', 'ops'], ['ins', 'الفحص والمخالفات', 'Inspections & violations', 'ops'],
-    ['car', 'إدارة الأسطول', 'Carlog', 'ops'], ['drvc', 'شكاوى ومقترحات السائقين', 'Driver complaints & suggestions', 'ops'], ['roster', 'جدول الشفتات', 'Roster', 'staff'], ['dist', 'توزيع الموظفين', 'Staff distribution', 'staff'], ['att', 'الحضور والغياب', 'Attendance', 'staff'],
+    ['car', 'إدارة الأسطول', 'Carlog', 'ops'], ['ramadan', 'تشغيل رمضان', 'Ramadan Operations', 'ops'], ['drvc', 'شكاوى ومقترحات السائقين', 'Driver complaints & suggestions', 'ops'], ['roster', 'جدول الشفتات', 'Roster', 'staff'], ['dist', 'توزيع الموظفين', 'Staff distribution', 'staff'], ['att', 'الحضور والغياب', 'Attendance', 'staff'],
     ['leaves', 'الإجازات', 'Leaves', 'staff'], ['requests', 'الطلبات الإدارية', 'Admin requests', 'staff'], ['guide', 'التوجيه والإرشاد', 'Guidance & counseling', 'staff'], ['people', 'أداء الموظفين', 'Staff performance', 'analysis'], ['teams', 'أداء الفرق', 'Team performance', 'analysis'],
     ['reports', 'التقرير اليومي', 'Daily report', 'analysis'], ['settings', 'الإعدادات والمستخدمين', 'Settings & users', 'system']
   ].map(function (s) { return { key: s[0], ar: s[1], en: s[2], group: s[3] }; });
@@ -722,6 +722,71 @@ window.MBCO_DEMO = (function () {
 
 
   /* 2.23: التقرير الشهري للإدارة – أرقام تجريبية مجمّعة (نفس شكل repMonthAgg_ في hub/MonthRep.gs) */
+
+  /* 2.24: تشغيل رمضان (نفس شكل ramadan_ في الـ Hub) */
+  var RMD = null;
+  function rmdDemo(p) {
+    var T = opDay(), SF = add(T, -9), ST = add(SF, 28);
+    if (!RMD) {
+      var seed = 7, rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      var sites = [['قطار الحرمين', 'Haramain Train', 'ours', ''], ['التنعيم', 'Al Taneem', 'ours', ''], ['جبل الكعبة 2 (الشرقي)', 'Jabal Al Kaaba 2 (East)', 'ours', ''], ['برج الساعة', 'Clock Tower', 'ours', ''], ['المروة', 'Al Marwah', 'external', 'فريق حاتم'], ['جبل الكعبة', 'Jabal Al Kaaba', 'external', 'فريق سلطان']];
+      var sups = ['سليمان الحازمي', 'سامي الهوساوي', 'أنور اللحياني', 'صقر المجنوني', 'حاتم (المروة)', 'سلطان (جبل الكعبة)'];
+      var staff = [['11687', 'تركي باخشوين'], ['10669', 'سعد الجحدلي'], ['10101', 'عبدالله عبدالمطلب'], ['12163', 'أصيل علواني'], ['12400', 'عبدالعزيز الزهراني'], ['12342', 'عبدالله السالم'], ['10664', 'نواف فلمبان'], ['11671', 'أحمد الهيج']];
+      var cats = ['ازدحام', 'تأخر حافلات', 'عطل حافلة', 'سلوك ركاب', 'تنظيم وحشود', 'نظافة'], texts = ['ازدحام شديد بعد التراويح عند البوابة', 'تأخر حافلات المسار 7A أكثر من 20 دقيقة', 'حافلة MA4321 تعطلت في المحطة وتم سحبها', 'ركاب يرفضون الانتظار في المسار المخصص', 'تنظيم الحشود مع أمن الحرم بعد الإفطار', 'تراكم نفايات عند المظلة'];
+      var EV = [], AT = [], OT = [], SES = [];
+      for (var d = SF; d <= T; d = add(d, 1)) sites.forEach(function (s, si) {
+        SES.push({ d: d, site: s[0], ext: s[2] === 'external', staff: s[2] === 'external' ? 10 + Math.round(rnd() * 6) : 0 });
+        var k = 1 + (si < 2 ? 1 : 0);
+        for (var i = 0; i < k + Math.round(rnd() * 2); i++) EV.push({ d: d, site: s[0], type: 'standby', bus: String(1200 + Math.round(rnd() * 400)) });
+        for (i = 0; i < Math.round(rnd() * 2); i++) EV.push({ d: d, site: s[0], type: 'dispatch', bus: String(1200 + Math.round(rnd() * 400)), route: ['7A', '7B', '3', '11'][Math.floor(rnd() * 4)], why: ['ازدحام ركاب', 'تعطل حافلة'][Math.floor(rnd() * 2)], at: d + ' 1' + (8 + Math.floor(rnd() * 2)) + ':' + (10 + Math.floor(rnd() * 49)) });
+        if (rnd() < 0.5) EV.push({ d: d, site: s[0], type: 'route', bus: 'MA' + (4000 + Math.round(rnd() * 900)), from: '7A', to: '7B', why: 'زحام طريق', at: d + ' 2' + Math.floor(rnd() * 3) + ':15' });
+        var h = rnd() < 0.7 ? 18 : 21; EV.push({ d: d, site: s[0], type: 'peak', at: d + ' ' + h + ':' + (10 + Math.floor(rnd() * 40)), level: ['عالي', 'حرج', 'متوسط'][Math.floor(rnd() * 3)], minutes: 30 + Math.round(rnd() * 70) });
+        if (rnd() < 0.45) { var c = Math.floor(rnd() * cats.length); EV.push({ d: d, site: s[0], type: 'note', at: d + ' 2' + Math.floor(rnd() * 3) + ':' + (10 + Math.floor(rnd() * 49)), cat: cats[c], text: texts[c], by: sups[si], photo: rnd() < 0.4 }); }
+        if (rnd() < 0.12) EV.push({ d: d, site: s[0], type: 'visit', at: d + ' 1' + (5 + Math.floor(rnd() * 5)) + ':30', party: rnd() < 0.6 ? 'موظف الهيئة الملكية (RCMC)' : 'ممثل الهيئة', person: rnd() < 0.5 ? 'م. خالد' : '', text: 'جولة على المحطة وتنظيم الركاب', by: sups[si] });
+        if (s[2] === 'ours') staff.slice(si * 2, si * 2 + 2).forEach(function (e) { var r = rnd(); AT.push({ d: d, site: s[0], id: e[0], name: e[1], st: r < 0.06 ? 'absent' : r < 0.12 ? 'late' : 'present' }); });
+        if (s[2] === 'ours' && rnd() < 0.25) { var e2 = staff[Math.floor(rnd() * staff.length)]; OT.push({ d: d, site: s[0], id: e2[0], name: e2[1], hours: 1 + Math.floor(rnd() * 3), st: d === T ? 'pending_adm' : rnd() < 0.85 ? 'approved' : 'rejected', reason: 'تغطية الذروة بعد التراويح', by: sups[si] }); }
+      });
+      RMD = { sites: sites, EV: EV, AT: AT, OT: OT, SES: SES, sups: sups };
+    }
+    var from = p.from || SF, to = p.to || (T < ST ? T : ST), D = RMD, inR = function (x) { return x.d >= from && x.d <= to; };
+    var ev = D.EV.filter(inR), at = D.AT.filter(inR), ot = D.OT.filter(inR), ses = D.SES.filter(inR);
+    var of = function (L, t) { return L.filter(function (e) { return e.type === t; }); }, sumM = function (L) { return L.reduce(function (a, e) { return a + (e.minutes || 0); }, 0); };
+    var hsum = function (L) { return L.reduce(function (a, o) { return a + o.hours; }, 0); }, dn = function (d) { return Math.round((Date.parse(d) - Date.parse(SF)) / 864e5) + 1; };
+    var bySite = D.sites.map(function (s) {
+      var e = ev.filter(function (x) { return x.site === s[0]; }), a = at.filter(function (x) { return x.site === s[0]; });
+      return { site: s[0], en: s[1], owner: s[2], ownerName: s[3], shifts: ses.filter(function (x) { return x.site === s[0]; }).length, standby: of(e, 'standby').length, dispatch: of(e, 'dispatch').length, route: of(e, 'route').length,
+        peaks: of(e, 'peak').length, peakMin: sumM(of(e, 'peak')), notes: of(e, 'note').length, visits: of(e, 'visit').length, present: a.filter(function (x) { return x.st === 'present'; }).length, absent: a.filter(function (x) { return x.st === 'absent'; }).length,
+        late: a.filter(function (x) { return x.st === 'late'; }).length, extStaff: ses.filter(function (x) { return x.site === s[0]; }).reduce(function (q, x) { return q + x.staff; }, 0), ot: hsum(ot.filter(function (o) { return o.site === s[0] && o.st === 'approved'; })) };
+    });
+    var days = []; for (var d = from; d <= to; d = add(d, 1)) days.push(d);
+    var hours = []; for (var h = 0; h < 24; h++) hours.push({ h: h, n: 0, min: 0 });
+    of(ev, 'peak').forEach(function (p) { var hh = +p.at.slice(11, 13); hours[hh].n++; hours[hh].min += p.minutes; });
+    var cats = {}; of(ev, 'note').forEach(function (n) { cats[n.cat] = (cats[n.cat] || 0) + 1; });
+    var P = at.filter(function (x) { return x.st === 'present'; }).length, A = at.filter(function (x) { return x.st === 'absent'; }).length, Lt = at.filter(function (x) { return x.st === 'late'; }).length;
+    var abs = {}; at.filter(function (x) { return x.st !== 'present'; }).forEach(function (x) { abs[x.id] = abs[x.id] || { id: x.id, name: x.name, absent: 0, late: 0, dates: [] }; abs[x.id][x.st === 'absent' ? 'absent' : 'late']++; abs[x.id].dates.push(x.d + (x.st === 'late' ? ' ⏰' : '')); });
+    var ob = {}; ot.forEach(function (o) { ob[o.id] = ob[o.id] || { id: o.id, name: o.name, approved: 0, pending: 0, rejected: 0, n: 0 }; ob[o.id].n++; ob[o.id][o.st === 'approved' ? 'approved' : o.st === 'rejected' ? 'rejected' : 'pending'] += o.hours; });
+    var data = { from: from, to: to, days: days.length, season: { from: SF, to: ST, today: T, day: dn(T), length: 29 },
+      sites: D.sites.map(function (s) { return { site: s[0], en: s[1], owner: s[2], ownerName: s[3], active: true }; }),
+      kpi: { shifts: ses.length, standby: of(ev, 'standby').length, dispatch: of(ev, 'dispatch').length, route: of(ev, 'route').length, peaks: of(ev, 'peak').length, peakMin: sumM(of(ev, 'peak')), notes: of(ev, 'note').length, visits: of(ev, 'visit').length,
+        present: P, absent: A, late: Lt, attRate: P + A + Lt ? Math.round(P / (P + A + Lt) * 1000) / 10 : null, otApproved: hsum(ot.filter(function (o) { return o.st === 'approved'; })), otPending: hsum(ot.filter(function (o) { return /^pending/.test(o.st); })), otRejected: hsum(ot.filter(function (o) { return o.st === 'rejected'; })) },
+      bySite: bySite, peakHours: hours, peakLevels: {},
+      daily: days.map(function (dd) { var e = ev.filter(function (x) { return x.d === dd; }), a = at.filter(function (x) { return x.d === dd; }); return { d: dd, n: dn(dd), standby: of(e, 'standby').length, dispatch: of(e, 'dispatch').length, route: of(e, 'route').length, peakMin: sumM(of(e, 'peak')), notes: of(e, 'note').length, visits: of(e, 'visit').length, present: a.filter(function (x) { return x.st === 'present'; }).length, absent: a.filter(function (x) { return x.st === 'absent'; }).length }; }),
+      routes: of(ev, 'route').map(function (r) { return { at: r.at, site: r.site, bus: r.bus, from: r.from, to: r.to, why: r.why }; }), dispatches: of(ev, 'dispatch').map(function (r) { return { at: r.at, site: r.site, bus: r.bus, route: r.route, why: r.why }; }),
+      noteCats: cats, notes: of(ev, 'note').slice().reverse().map(function (n) { return { at: n.at, site: n.site, cat: n.cat, text: n.text, by: n.by, photo: n.photo }; }),
+      visits: of(ev, 'visit').slice().reverse().map(function (v) { return { at: v.at, site: v.site, party: v.party, person: v.person, text: v.text, by: v.by }; }), parties: {},
+      absentees: Object.keys(abs).map(function (k) { return abs[k]; }).sort(function (a, b) { return b.absent - a.absent; }),
+      otByEmp: Object.keys(ob).map(function (k) { return ob[k]; }).sort(function (a, b) { return b.approved - a.approved; }),
+      otPending: ot.filter(function (o) { return /^pending/.test(o.st); }).map(function (o) { return { d: o.d, site: o.site, emp: o.name, empId: o.id, hours: o.hours, reason: o.reason, status: o.st, by: o.by }; }),
+      open: [{ site: 'التنعيم', by: 'سليمان الحازمي', since: T + ' 09:02', d: T }, { site: 'المروة', by: 'حاتم (المروة)', since: T + ' 10:00', d: T }] };
+    if (p.roster) {
+      var sh = { R1: { name: 'رمضان الأولى', start: '09:00', end: '17:00', kind: 'WORK', color: '#EDE3F3' }, R2: { name: 'رمضان الثانية', start: '17:00', end: '01:00', kind: 'WORK', color: '#D9C6E8' }, R3: { name: 'رمضان الثالثة', start: '01:00', end: '09:00', kind: 'WORK', color: '#C9B8D2' }, X: { name: 'أوف', kind: 'OFF', color: '#E5E7EB' }, AL: { name: 'إجازة سنوية', kind: 'LEAVE', color: '#F6D7B0' }, 4: { name: 'دوام مكتبي', start: '08:00', end: '17:00', kind: 'WORK', color: '#E9DDF0' } };
+      var sd = []; for (var x = SF; x <= ST; x = add(x, 1)) sd.push(x);
+      var ppl = [['10190', 'ماجد الهاشمي', 'ADM'], ['12166', 'فهد المالكي', 'ADM'], ['10090', 'سامي الهوساوي', 'ENF'], ['10171', 'سليمان الحازمي', 'ENF'], ['11687', 'تركي باخشوين', 'ENF'], ['10669', 'سعد الجحدلي', 'ENF'], ['10101', 'عبدالله عبدالمطلب', 'ENF'], ['10664', 'نواف فلمبان', 'ENF'], ['10093', 'أنور اللحياني', 'STN'], ['10546', 'صقر المجنوني', 'STN'], ['12163', 'أصيل علواني', 'STN'], ['12400', 'عبدالعزيز الزهراني', 'STN'], ['12342', 'عبدالله السالم', 'STN']];
+      data.roster = { from: SF, to: ST, days: sd, shifts: sh, rows: ppl.map(function (e, i) { return { id: e[0], name: e[1], team: e[2], codes: sd.map(function (q, j) { return e[2] === 'ADM' ? ((j + i) % 7 > 4 ? 'X' : '4') : (j + i) % 7 === 6 ? 'X' : i === 6 && j > 12 && j < 16 ? 'AL' : ['R1', 'R2', 'R3'][i % 3]; }) }; }) };
+    }
+    return data;
+  }
+
   function repMonthDemo(from, to) {
     // أرقام تجريبية متطابقة: كل جدول يجمع على إجماليه (نفس قواعد repMonthAgg_)
     var seed = 7, rnd = function (a, b) { seed = (seed * 9301 + 49297) % 233280; return a + Math.floor(seed / 233280 * (b - a + 1)); };
@@ -741,7 +806,7 @@ window.MBCO_DEMO = (function () {
     outcomes.push({ k: 'none', n: closedAcc - used });
     var fineN = outcomes[1].n;
     // المخالفات: من بلاغات العمليات = نتيجة «مخالفة» في البلاغات
-    var types = [['عدم تقديم تذكرة صالحة', 0.86, 200], ['عدم إثبات الهوية', 0.07, 200], ['وضع القدم على المقعد', 0.04, 100], ['__other', 0, 0]], left = Vn, vioTypes = [], vioFines = {}, fines = 0;
+    var types = [['عدم تقديم تذكرة صالحة', 0.86, 200], ['عدم إثبات الهوية', 0.07, 200], ['وضع القدم على المقعد', 0.03, 100], ['الاكل والشرب داخل الحافله', 0.01, 200], ['__other', 0, 0]], left = Vn, vioTypes = [], vioFines = {}, fines = 0;
     types.forEach(function (ty, i) { var n = i === types.length - 1 ? left : Math.round(Vn * ty[1]); left -= n; vioTypes.push({ k: ty[0], n: n }); vioFines[ty[0]] = n * ty[2]; fines += n * ty[2]; });
     var stn = { buses: S, compliant: Math.round(S * 0.81) }; stn.withIssues = S - stn.compliant; stn.compliantRate = Math.round(stn.compliant / S * 1000) / 10;
     var items = [['chk_clean', 'النظافة', 0.06], ['chk_reader', 'قارئ التذاكر', 0.05], ['chk_screens', 'الشاشات', 0.04], ['chk_uniform', 'زي السائق', 0.03], ['chk_cameras', 'الكاميرات', 0.02], ['chk_boarding', 'السماح بالصعود دون تذاكر', 0.01]]
@@ -754,7 +819,7 @@ window.MBCO_DEMO = (function () {
         arrived: field, arrWithin: arrWithin, takeN: acc, takeWithin: takeWithin, patrol: Math.round(C * 0.05), closeRate: 0, acceptRate: 0, arrRate: 0, takeRate: 0, avgArrive: 19, avgTake: 4 },
       targets: { takeMin: 10, arriveMin: 30 }, items: items, outcomes: outcomes, outcomeNames: {}, vioFines: vioFines,
       shifts: { '1': s1, '2': s2, '3': C - s1 - s2, '0': 0 },
-      unlisted: (vioFines.__other === 0 && vioTypes[3].n) ? [{ k: 'الاكل داخل الحافلة', n: vioTypes[3].n }] : [],
+      unlisted: (vioFines.__other === 0 && vioTypes[4].n) ? [{ k: 'الاكل داخل الحافلة', n: vioTypes[4].n }] : [],
       check: { vioLive: Vn, finesLive: fines, vioArc: 0, finesArc: 0, insLive: E.buses, insArc: 0, rdyLive: stn.buses, rdyArc: 0, cdcLive: C, cdcArc: 0 },
       top: { noTRoutes: [{ k: '7A', n: Math.round(E.noT * 0.18) }, { k: '3', n: Math.round(E.noT * 0.14) }, { k: '11', n: Math.round(E.noT * 0.11) }], insRoutes: [], vioTypes: vioTypes.filter(function (v) { return v.n > 0; }),
         vioRoutes: [], cdcRoutes: [{ k: '7A', n: Math.round(C * 0.2) }, { k: '1', n: Math.round(C * 0.13) }, { k: '5', n: Math.round(C * 0.1) }], stations: [] },
@@ -841,6 +906,7 @@ window.MBCO_DEMO = (function () {
         case 'repAtt': return ok({ data: repAttDemo(p.from, p.to) });
         case 'repSup': return ok({ data: repSupDemo(p.from, p.to) });
         case 'repMonth': return ok({ data: repMonthDemo(p.from || opDay().slice(0, 8) + '01', p.to || opDay()) });
+        case 'ramadan': return ok({ data: rmdDemo(p) });
         case 'section': return ok({ data: section(p.key, p.from, p.to) });
         case 'changePin': return p.old === '1234' ? ok({ token: 'demo' }) : fail('badpin');
         case 'users': return ok({ users: [{ emp_id: '10190', name: 'ماجد', team: 'ADM', role: 'Admin', access: 'نعم', last_login: opDay() + ' 13:40' }, { emp_id: '10090', name: 'سامي الهوساوي', team: 'ENF', role: 'Supervisor', access: 'نعم', last_login: '' }, { emp_id: '10001', name: 'موظف تجريبي 1', team: 'ENF', role: 'Officer', access: 'لا', last_login: '' }] });

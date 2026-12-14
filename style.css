@@ -849,3 +849,54 @@ body.kpprint #kpPrint .tmsheet{zoom:1!important;width:297mm;height:210mm;border-
 .mrwarn{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);line-height:1.8}
 .mrwarn code{direction:ltr;unicode-bidi:embed;background:rgba(0,0,0,.18);padding:1px 6px;border-radius:5px}
 @media print{.mrchk{display:none!important}}
+
+/* 2.24: تشغيل رمضان (ramadan.js) */
+.rmwrap{display:flex;flex-direction:column;gap:14px}
+.rmtabs{margin-bottom:12px}
+.rmhead p{margin:0}
+.rmkpis .kpi .l+.v+.l{font-size:11.5px}
+.rmopen{font-size:13px;background:var(--ok-bg);border-radius:8px;padding:6px 10px}
+.rmgrid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.rmext{font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn-ink);border-radius:999px;padding:1px 8px;margin-inline-start:4px}
+.rmtbl td,.rmtbl th{padding:7px 10px}
+.rmtbl tfoot td{font-weight:800;border-top:2px solid var(--line);background:var(--tint)}
+.rmtbl td{white-space:normal}
+.rmsm{font-size:12px}
+.rmbars{display:flex;flex-direction:column;gap:8px}
+.rmbar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.rmbar .t{height:12px;background:var(--track);border-radius:6px;overflow:hidden}
+.rmbar .t i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
+.rmbar .v{font-weight:700;white-space:nowrap}
+.rmcols{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:14px;direction:ltr}
+.rmcol{flex:1 1 0;min-width:6px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.rmcol i{display:block;width:100%;max-width:26px;background:var(--h3);border-radius:4px 4px 0 0}
+.rmcol.on i{background:var(--accent)}
+.rmcol .v{font-size:10px;color:var(--muted);line-height:1}
+.rmcol .l{font-size:10px;color:var(--muted);line-height:1.2}
+.rmchips .chip{background:var(--tint);font-size:12.5px}
+.rmros{max-height:70vh}
+.rmros table{font-size:12px}
+.rmros th,.rmros td{padding:4px 5px;text-align:center;white-space:nowrap}
+.rmros th span{display:block;font-weight:800}.rmros th small{display:block;font-weight:500;color:var(--muted);font-size:10px}
+.rmros .rmname{text-align:start;position:sticky;inset-inline-start:0;background:var(--surface);z-index:1;min-width:170px}
+.rmros .rmc{border:1px solid var(--surface);font-weight:700}
+.rmros .rmc.off{color:var(--muted)}.rmros .rmc.lv{background:var(--warn-bg);color:var(--warn-ink)}
+.rmros .rmteam td{background:var(--tint);color:var(--accent-ink);font-weight:800;text-align:start}
+.rmros .rmteam td.rmname{background:var(--tint)}
+.rmrep{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.rmrhead{display:flex;align-items:center;gap:18px;border-bottom:4px solid var(--accent);padding-bottom:12px}
+.rmrhead>div:first-child{display:flex;flex-direction:column}
+.rmlogo{font-size:28px;font-weight:900;color:var(--accent);letter-spacing:1px;line-height:1}
+.rmrhead>div:first-child span{font-size:10px;color:var(--muted)}
+.rmrt{flex:1}.rmrt h1{margin:0;font-size:20px;color:var(--accent-text)}.rmrt p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.rmmoon{font-size:34px}
+.rmh2{margin:0;font-size:15px;color:var(--accent-text)}
+.rmrep .card{border:1px solid var(--line);break-inside:avoid}
+.rmrfoot{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+@media print{
+  body.rmprint #kpPrint .rmrep{--surface:#fff;--bg:#F6F5F8;--text:#1A1F2E;--muted:#6B7280;--line:#E5E7EB;--tint:#F5EFF8;--row:#F0EEF2;--track:#F3EEF5;--accent-ink:#5E1570;--accent-text:#7B1E8F;--danger-bg:#FBEDEC;--warn-bg:#FFF4E0;--ok-bg:#E7F4EE;--bad:#B3261E;--ok:#2E7D5B;--warn-ink:#8A5300;--danger-ink:#8C1D17;--h3:#9B3BB0;
+    color:#1A1F2E;border:0;padding:0;border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.rmprint #kpPrint .rmrep .tblwrap{overflow:visible}
+  body.rmprint #kpPrint .rmrep .tbl th{position:static}
+  body.rmprint #kpPrint .rmgrid2{grid-template-columns:1fr 1fr}
+}
