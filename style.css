@@ -900,3 +900,25 @@ body.kpprint #kpPrint .tmsheet{zoom:1!important;width:297mm;height:210mm;border-
   body.rmprint #kpPrint .rmrep .tbl th{position:static}
   body.rmprint #kpPrint .rmgrid2{grid-template-columns:1fr 1fr}
 }
+/* 2.26 صفحة ملخص الأداء (الصفحة الثانية في تقرير الموظف) */
+.kpsheet.kpsum{height:auto;min-height:794px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.kpsmrow{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}
+.kpsum .kpcard{padding:12px 14px}
+.kpsum .kpct{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}.kpsmo{margin-inline-start:auto;color:#d36cff;font-size:18px}
+.kpsmt{width:100%;border-collapse:collapse;font-size:12px}
+.kpsmt th{color:#b9aec8;font-weight:600;text-align:start;padding:5px 6px;border-bottom:1px solid rgba(196,92,255,.3)}
+.kpsmt td{padding:5px 6px;border-bottom:1px dashed rgba(196,92,255,.15);vertical-align:top}
+.kpsmt td.bad{color:#ff6b6b;font-weight:700}.kpsmt td.warn{color:#fbbf24;font-weight:700}
+.kpsmd td:last-child{color:#e6dcf2;line-height:1.45}
+.kpsmbar{display:inline-block;width:90px;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;vertical-align:middle}.kpsmbar i{display:block;height:100%;background:linear-gradient(90deg,#8b3fd6,#d36cff)}
+.kpsmul{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.55}
+.kpsmul li{padding:3px 0 3px;padding-inline-start:16px;position:relative}
+.kpsmul li:before{content:'';position:absolute;inset-inline-start:2px;top:10px;width:7px;height:7px;border-radius:50%;background:#9d90ad}
+.kpsmul li.bad:before{background:#ff6b6b}.kpsmul li.warn:before{background:#fbbf24}.kpsmul li.ok:before{background:#4ade80}
+.kpsmrec{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(196,92,255,.12);font-size:12.5px}.kpsmrec b{color:#d36cff}
+.kpsmmore{margin:6px 0 0;font-size:12px;color:#b9aec8}
+.kpsum .kpfoot{margin-top:auto}
+.kpsheet.light .kpsmt td:last-child,.kpsheet.light .kpsmd td:last-child{color:inherit}
+@media print{
+  body.kpprint #kpPrint .kpsheet.kpsum{height:auto;min-height:210mm;margin-top:0;page-break-before:always;break-before:page}
+}
