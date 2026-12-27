@@ -4013,6 +4013,10 @@
       rateAll: 'متابعة التقييمات للشهر', rater: 'المقيّم', notRated: 'لم يُقيّم بعد', r1: 'ضعيف', r2: 'مقبول', r3: 'جيد', r4: 'جيد جداً', r5: 'ممتاز', lastRate: 'آخر تقييم', notesN: 'الملاحظات المعتمدة',
       visit: 'الزيارات الميدانية', distatt: 'التوزيع والتحضير', teamins: 'فحوصات الفريق', supSh: 'ورديات مسؤول عنها', supShS: 'TL {a} · نائب {b}', visitsF: 'الزيارات (بريك · تفقد)', visitsS: '{d} من {t} المطلوبة',
       distF: 'التوزيع قبل الوردية / التحضير', zeroF: 'ورديات بدون فحص', zeroS: 'من {n} وردية فيها موظفين', zeroT: 'ورديات بدون أي فحص (رغم حضور الموظفين)', zeroNone: 'كل الورديات فيها فحوصات.', srcVisit: 'زيارة ميدانية',
+      perf: 'الأداء', dist: 'التوزيع', sub: 'التحضير', uni: 'الزي والمظهر', pres: 'التواجد والالتزام', perfX: 'الأداء الفعلي', perfXS: 'متوسط الإنجاز اليومي قبل سقف 100%', role2: 'معايير 2027',
+      cases: 'حالات اشتغل عليها', casesP: 'نصيبه من الحالات', casesOf: '{n} من {t}', visitsAdm: 'الزيارات الميدانية', c_cdc: 'بلاغات CDC', c_att: 'مراجعة الغياب', c_gdc: 'التوجيه والإرشاد', c_notes: 'اعتماد الملاحظات', c_lv: 'الإجازات', c_req: 'الطلبات الإدارية', c_all: 'الإجمالي',
+      absF: 'غياب / انسحاب', permF: 'تأخير / استئذان', uniF: 'ملاحظات زي / تواجد', zeroM: 'الحضور صفر لشهر {m} (3 غياب أو أكثر)', supSh2: 'ورديات مسؤول عنها',
+      formula2: 'معايير 2027: كل يوم درجة من 100 والفترة = متوسط الأيام · الأداء = فحوصات اليوم ÷ الهدف أو نصيبه من بلاغات CDC لورديته (يقف عند 100 والزيادة تظهر في «الأداء الفعلي») · التوزيع قبل الوردية 100 ومتأخر 50 · التحضير خلال {s} د بعد نهاية الوردية 100 ومتأخر 50 · الزيارات ÷ المطلوب ({vs} محطات · {ve} تذاكر) · الحضور: تأخير 50 · الاستئذان الرسمي ما يأثر لحد {pm} بالشهر · الغياب أو الانسحاب يصفّر اليوم، و{a} في الشهر تصفّر الحضور للشهر · ملاحظة الزي تصفّر الزي لليوم وأي ملاحظة ثانية تصفّر التواجد · الإداري: تقييم المدير الشهري 30 + تارقيت الزيارات ({va} باليوم) 40 + الحضور 30 · الإجازة والعذر الطبي مستبعدة.',
       formulaSup: 'الدرجة = الحضور + الانضباط + الزيارات الميدانية (6 لكل وردية: {b} بريك + {c} تفقد، يتقاسمها TL والنائب – للمحطات) + التوزيع والتحضير (التوزيع بعد البداية = {l} درجة) + فحوصات الفريق (الوردية اللي فيها موظفين لازم فيها فحص) + تقييم المسؤول · المعايير على المسؤول عن الوردية: TL، أو النائب لو TL أوف أو إجازة · المعيار بدون بيانات يُستبعد ويتوزع وزنه.'
     },
     en: {
@@ -4036,6 +4040,10 @@
       rateAll: 'Ratings status this month', rater: 'Rater', notRated: 'Not rated yet', r1: 'Poor', r2: 'Fair', r3: 'Good', r4: 'Very good', r5: 'Excellent', lastRate: 'Latest rating', notesN: 'Approved notes',
       visit: 'Field visits', distatt: 'Distribution & attendance', teamins: 'Team inspections', supSh: 'Shifts in charge', supShS: 'TL {a} · standby {b}', visitsF: 'Visits (break · check)', visitsS: '{d} of {t} required',
       distF: 'Distribution on time / attendance', zeroF: 'Shifts without inspections', zeroS: 'of {n} shifts with staff', zeroT: 'Shifts with no inspection (staff were present)', zeroNone: 'Every shift has inspections.', srcVisit: 'field visit',
+      perf: 'Performance', dist: 'Distribution', sub: 'Attendance sheet', uni: 'Uniform', pres: 'Presence', perfX: 'Actual performance', perfXS: 'average daily achievement before the 100% cap', role2: '2027 criteria',
+      cases: 'Cases handled', casesP: 'Share of cases', casesOf: '{n} of {t}', visitsAdm: 'Field visits', c_cdc: 'CDC cases', c_att: 'Absence reviews', c_gdc: 'Guidance', c_notes: 'Note approvals', c_lv: 'Leaves', c_req: 'Admin requests', c_all: 'Total',
+      absF: 'Absent / withdrawn', permF: 'Late / permission', uniF: 'Uniform / presence notes', zeroM: 'Attendance zeroed for {m} (3+ absences)', supSh2: 'Shifts in charge',
+      formula2: '2027 criteria: every day scores out of 100 and the period is the average of the days · performance = inspections ÷ target, or his share of his shift\'s CDC cases (capped at 100; the excess shows in «Actual performance») · distribution before the shift 100, late 50 · attendance sheet within {s} min after shift end 100, late 50 · visits ÷ required ({vs} stations · {ve} tickets) · attendance: late 50 · approved permission has no effect up to {pm} a month · absence or withdrawal zeroes the day, and {a} in a month zero attendance for the month · a uniform note zeroes uniform for the day, any other note zeroes presence · admin team: monthly manager rating 30 + visits target ({va} a day) 40 + attendance 30 · leave and medical excuses are excluded.',
       formulaSup: 'Score = attendance + punctuality + field visits (6 per shift: {b} break + {c} check, shared by TL and standby – stations) + distribution & attendance (late distribution = {l}) + team inspections (a shift with staff needs at least one inspection) + manager rating · charged to whoever runs the shift: the TL, or the standby when the TL is off or on leave · criteria without data are excluded and their weight redistributed.'
     }
   };
@@ -4045,7 +4053,9 @@
     punc: 'M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4l2 2M10 2h4M19 5l2 2', prod: 'M4 20V14M9 20V10M14 20V6M19 20V3', cdc: 'M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
     notes: 'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6', rate: 'M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4-6.5 4 2-7.5L2 9h7z',
     visit: 'M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', distatt: 'M9 4h6v3H9zM6 6h2M16 6h2M6 6v15h12V6M9 12l2 2 4-4M9 17h6',
-    teamins: 'M4 6h16v12H4zM4 10h16M8 14h3M13 14h3M10 3v3M14 3v3' };
+    teamins: 'M4 6h16v12H4zM4 10h16M8 14h3M13 14h3M10 3v3M14 3v3',
+    perf: 'M4 20V14M9 20V10M14 20V6M19 20V3', dist: 'M9 4h6v3H9zM6 6h2M16 6h2M6 6v15h12V6M9 12h6M9 16h6', sub: 'M9 4h6v3H9zM6 6h2M16 6h2M6 6v15h12V6M9 12l2 2 4-4',
+    uni: 'M8 3l4 3 4-3 5 4-3 3v11H6V10L3 7z', pres: 'M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12zM9 10l2 2 4-4' };
   function kpTeamL(p) { return p.team === 'SUP' ? kp('SUP1') + ' · ' + kp(p.base) : kp(p.team); }
   function kpBand(v) { var b = (st.kpi.d && st.kpi.d.settings.bands) || [90, 80, 70]; return v === null || v === undefined ? '' : v >= b[0] ? 'A' : v >= b[1] ? 'B' : v >= b[2] ? 'C' : 'D'; }
   function kpName(p) { return st.lang === 'en' ? (p.name_en || tr(p.name)) : p.name; }
@@ -4108,6 +4118,12 @@
   function kpSc(S, team) {
     var all = ['att', 'punc', 'prod', 'cdc', 'rate'].concat(S.notesOn ? ['notes'] : []).concat(['visit', 'distatt', 'teamins']), W = S.weights || {};
     var on = function (k, t) { return W[t] && W[t][k] > 0; };
+    // 2.26: معايير 2027 ← الأعمدة من درجات الموظفين نفسها (كل دور له أوزانه)
+    var rows = (st.kpi && st.kpi.d && st.kpi.d.rank) || [];
+    if (rows.some(function (r) { return r.wts; })) {
+      var seen = {}; rows.forEach(function (r) { if (!team || r.team === team) Object.keys(r.scores || {}).forEach(function (k) { seen[k] = 1; }); });
+      return ['perf', 'dist', 'sub', 'visit', 'att', 'uni', 'pres'].concat(all).filter(function (k, i, a) { return seen[k] && a.indexOf(k) === i; });
+    }
     // فريق محدد ← معاييره بس · كل الفرق ← أي معيار له وزن عند أي فريق
     return all.filter(function (k) { return team ? on(k, team) : ['ENF', 'STN', 'SUP', 'ADM'].some(function (t) { return on(k, t); }); });
   }
@@ -4120,10 +4136,18 @@
       return '<b>' + esc(ph.p) + '</b> <span class="ltr">(' + esc(ph.from) + ')</span>: ' + kp('phS') + ' ' + f(t.STN) + ' · ' + kp('phE') + ' ' + f(t.ENF);
     }).join(' | ') + '</p>';
   }
-  function kpCols(S) { return [['pos', '#'], ['name', 'emp'], ['team', 'team'], ['overall', 'overall'], ['rankScore', 'rankScore']].concat(kpSc(S, st.kpi && st.kpi.team).map(function (k) { return ['scores.' + k, k]; })).concat([['raw.workDays', 'workDays'], ['raw.perDay', 'perDay'], ['raw.vio', 'vio'], ['raw.arrAvg', 'arrAvg']]); }
+  function kpAdmIn() { var K = st.kpi; return !!(K && K.d && (!K.team || K.team === 'ADM') && K.d.rank.some(function (r) { return r.team === 'ADM' && r.raw && r.raw.cases; })); }
+  function kpCols(S) { var v2 = ((st.kpi && st.kpi.d && st.kpi.d.rank) || []).some(function (r) { return r.wts; }); return [['pos', '#'], ['name', 'emp'], ['team', 'team'], ['overall', 'overall'], ['rankScore', 'rankScore']].concat(kpSc(S, st.kpi && st.kpi.team).map(function (k) { return ['scores.' + k, k]; })).concat(v2 ? [['raw.perfX', 'perfX']] : []).concat(v2 && kpAdmIn() ? [['raw.cases.all.p', 'casesP']] : []).concat([['raw.workDays', 'workDays'], ['raw.perDay', 'perDay'], ['raw.vio', 'vio'], ['raw.arrAvg', 'arrAvg']]); }
+  /* 2.26: نصيب الإداري من الحالات (كل نظام + الإجمالي) */
+  function kpCasesLine(C, noAll) {
+    if (!C || !C.all || !C.all.t) return '';
+    return ['cdc', 'att', 'gdc', 'notes', 'lv', 'req'].concat(noAll ? [] : ['all']).filter(function (k) { return C[k] && C[k].t; }).map(function (k) {
+      var x = C[k]; return (k === 'all' ? '<b>' : '') + esc(kp('c_' + k)) + ' <span class="num">' + x.n + '/' + x.t + '</span> (<span class="num">' + (x.p === null ? 0 : x.p) + '%</span>)' + (k === 'all' ? '</b>' : '');
+    }).join(' · ');
+  }
   function kpScoreCell(v) { if (v === null || v === undefined) return '<span class="muted">—</span>'; return '<span class="kpsc" style="--c:' + KP_COL[kpBand(v)] + '">' + v + '</span>'; }
   function kpRankView() {
-    var K = st.kpi, D = K.d, rows = kpRows(), S = D.settings, KP_RCOLS = kpCols(S);
+    var K = st.kpi, D = K.d, rows = kpRows(), S = D.settings, KP_RCOLS = kpCols(S), v2 = D.rank.some(function (r) { return r.wts; });
     var avg = function (t) { return D.teamAvg[t] === null || D.teamAvg[t] === undefined ? '—' : D.teamAvg[t]; };
     return kpHints(D) + '<div class="kpis k6">' + ['ENF', 'STN', 'SUP', 'ADM'].map(function (t) { return rKpi(kp('teamAvg') + ' · ' + kp(t), avg(t)); }).join('') +
       rKpi(kp('bandA'), D.rank.filter(function (r) { return r.band === 'A'; }).length, 'ok') + rKpi(kp('bandD'), D.rank.filter(function (r) { return r.band === 'D'; }).length, 'bad') + '</div>' +
@@ -4134,10 +4158,12 @@
         return '<tr class="clk" data-kemp="' + esc(r.id) + '"><td class="num">' + (i + 1) + '</td><td><b>' + esc(kpName(r)) + '</b><div class="muted num">' + esc(r.id) + '</div></td><td>' + esc(kpTeamL(r)) + (r.segs && r.segs.length > 1 ? ' <span class="kpmv" title="' + esc(kp('movedT')) + '">↔ ' + esc(kp(r.segs[r.segs.length - 2].team).replace(/^فريق /, '')) + '</span>' : '') + '</td>' +
           '<td><div class="kpbar"><i style="width:' + (r.overall || 0) + '%;background:' + (KP_COL[r.band] || '#888') + '"></i></div><b class="num">' + (r.overall === null ? '—' : r.overall) + '</b> <span class="kpband" style="--c:' + (KP_COL[r.band] || '#888') + '">' + (r.band ? kp('band' + r.band) : '') + '</span></td><td class="num">' + (r.rankScore === null || r.rankScore === undefined ? '—' : '<b>' + r.rankScore + '</b>') + '</td>' +
           kpSc(S, K.team).map(function (k) { return '<td class="num">' + kpScoreCell(r.scores[k]) + '</td>'; }).join('') +
+          (v2 ? '<td class="num">' + (r.raw.perfX === null || r.raw.perfX === undefined ? '<span class="muted">—</span>' : '<b>' + r.raw.perfX + '%</b>') + '</td>' : '') +
+          (v2 && kpAdmIn() ? '<td class="num">' + (r.raw.cases && r.raw.cases.all && r.raw.cases.all.t ? r.raw.cases.all.p + '% <span class="muted">(' + r.raw.cases.all.n + ')</span>' : '<span class="muted">—</span>') + '</td>' : '') +
           '<td class="num">' + r.raw.workDays + '</td><td class="num">' + (r.raw.perDay === null ? '—' : r.raw.perDay) + '</td><td class="num">' + (r.team === 'ENF' ? r.raw.vio : '—') + '</td><td class="num">' + (r.raw.arrAvg === null ? '—' : r.raw.arrAvg + ' ' + kp('min')) + '</td>' +
           '<td><button type="button" class="btn sm ghost">' + kp('open') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="' + (KP_RCOLS.length + 1) + '" class="empty">' + t('no_rows') + '</td></tr>') +
-      '</tbody></table></div>' + (S.rankK ? '<p class="muted rmeta">' + esc(kp('rankFoot', { k: S.rankK })) + '</p>' : '') + '<p class="muted rmeta">' + esc(kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp(D.archive ? 'arcN' : 'hist') : '') + '</p>' + kpPhaseNote(D) + kpExcluded(D.excluded);
+      '</tbody></table></div>' + (S.rankK ? '<p class="muted rmeta">' + esc(kp('rankFoot', { k: S.rankK })) + '</p>' : '') + '<p class="muted rmeta">' + esc(v2 ? kp('formula2', { s: (S.v2 || {}).subLate || 30, vs: ((S.v2 || {}).vis || {}).STN || 12, ve: ((S.v2 || {}).vis || {}).ENF || 3, a: (S.v2 || {}).absMax || 3, pm: (S.v2 || {}).permMax === undefined ? 3 : S.v2.permMax, va: ((S.v2 || {}).vis || {}).ADM || 3 }) : kp('formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: S.sickW === undefined ? 0.5 : S.sickW })) + (D.sources && D.sources.historyRows ? ' · ' + kp(D.archive ? 'arcN' : 'hist') : '') + '</p>' + kpPhaseNote(D) + kpExcluded(D.excluded);
   }
   /* 2.15: موظفين شغلهم ما يطابق فريقهم وما لهم سطر نقل */
   function kpHints(D) {
@@ -4182,7 +4208,7 @@
       grid + area + '<path d="' + path + '" fill="none" stroke="#c45cff" stroke-width="3" style="filter:drop-shadow(0 0 5px #c45cff)"/>' + labels + ticks + '</svg>';
   }
   function kpDonut(contrib, overall) {
-    var cols = { att: '#22c55e', punc: '#3b82f6', prod: '#a855f7', cdc: '#f59e0b', notes: '#ef4444', rate: '#ec4899', visit: '#14b8a6', distatt: '#eab308', teamins: '#f97316' }, ks = Object.keys(contrib), tot = ks.reduce(function (a, k) { return a + contrib[k]; }, 0) || 1;
+    var cols = { att: '#22c55e', punc: '#3b82f6', prod: '#a855f7', cdc: '#f59e0b', notes: '#ef4444', rate: '#ec4899', visit: '#14b8a6', distatt: '#eab308', teamins: '#f97316', perf: '#a855f7', dist: '#eab308', sub: '#3b82f6', uni: '#ec4899', pres: '#f97316' }, ks = Object.keys(contrib), tot = ks.reduce(function (a, k) { return a + contrib[k]; }, 0) || 1;
     var R = 70, r = 38, cx = 85, cy = 85, a0 = -Math.PI / 2, seg = '';
     ks.forEach(function (k) {
       var a1 = a0 + contrib[k] / tot * Math.PI * 2, la = a1 - a0 > Math.PI ? 1 : 0, p = function (rr, a) { return (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); };
@@ -4413,7 +4439,7 @@
       D.rank.slice().sort(function (a, b) { return kpName(a).localeCompare(kpName(b), 'ar'); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === K.emp ? ' selected' : '') + '>' + esc(kpName(r)) + ' (' + esc(r.id) + ')</option>'; }).join('') +
       '</select></label><span class="sp"></span>' + kpThemeBtns() + '<button type="button" class="btn primary sm" id="kPdf">' + icon('print') + kp('pdf') + '</button></div>';
     if (!E) return pick + '<div class="empty card">' + kp('choose') + '</div>';
-    var p = E.profile, S = D.settings, W = S.weights[p.team] || {}, R = E.raw, band = E.band, col = KP_COL[band] || '#888';
+    var p = E.profile, S = D.settings, W = E.wts || S.weights[p.team] || {}, R = E.raw, band = E.band, col = KP_COL[band] || '#888';
     var period = D.from === D.to ? D.from : D.from + ' → ' + D.to;
     var MN = st.lang === 'en' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     var sameM = D.from.slice(0, 7) === D.to.slice(0, 7) && D.from.slice(8) === '01';
@@ -4426,7 +4452,15 @@
       (U.vShifts ? fact(kp('visitsF'), U.brk + ' · ' + U.chk, kp('visitsS', { d: U.vDone, t: U.vTarget })) : '') +
       (U.shifts ? fact(kp('distF'), U.onTime + '/' + U.shifts + ' · ' + U.att + '/' + U.shifts) : '') +
       (U.tN ? fact(kp('zeroF'), U.tN - U.tOk, kp('zeroS', { n: U.tN })) : '') : '';
-    var facts = (isA ? fact(kp('workDays'), R.workDays) : '') + (isA ? supF +
+    if (E.wts) { isA = false; U = null; }   // 2.26: معايير 2027 لكل الأدوار
+    var f2 = function () {
+      return fact(kp('workDays'), R.workDays) + (R.perfX !== null && R.perfX !== undefined ? fact(kp('perfX'), R.perfX + '%', kp('perfXS')) : '') +
+        (R.supShifts ? fact(kp('supSh2'), R.supShifts) : '') + (R.role === 'ADM' ? fact(kp('visitsAdm'), R.visits || 0, kp('visitsS', { d: R.visits || 0, t: R.visNeed || 0 })) +
+          (R.cases && R.cases.all ? fact(kp('casesP'), (R.cases.all.p === null ? 0 : R.cases.all.p) + '%', kp('casesOf', { n: R.cases.all.n, t: R.cases.all.t })) : '') : '') + fact(kp('absF'), R.absent + (R.wd ? ' (' + R.wd + ')' : '')) + fact(kp('permF'), (R.late || 0) + ' / ' + (R.perm || 0)) +
+        (R.role === 'ADM' ? '' : fact(kp('uniF'), (R.uniN || 0) + ' / ' + (R.presN || 0))) + (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : '') +
+        (R.role && /^ENF_OFF|^STN_OFF/.test(R.role) ? fact(kp(R.role.indexOf('STN') === 0 ? 'stnI' : 'enfI'), R.role.indexOf('STN') === 0 ? R.stn : R.enf, R.role.indexOf('ENF') === 0 ? kp('vio') + ' ' + R.vio : '') : '');
+    };
+    var facts = E.wts ? f2() : (isA ? fact(kp('workDays'), R.workDays) : '') + (isA ? supF +
       (lr ? fact(kp('lastRate'), lr.score + '%', esc(lr.m + ' · ' + lr.by)) : fact(kp('rate'), '—', kp('notRated'))) +
       (R.present || R.absent ? fact(kp('present') + ' / ' + kp('absent'), R.present + ' / ' + R.absent, R.late ? kp('late') + ' ' + R.late : '') : '') +
       (R.leave ? fact(kp('leave'), R.leave, R.sick ? kp('sickN', { n: R.sick }) : kp('lvEx')) : '') : '') + (isA ? '' : kpOpsFacts(E, D, p, R, S, fact));
@@ -4443,10 +4477,10 @@
       '<div class="kpcard kpchart"><div class="kpct big"><i></i>' + kp(E.unit === 'month' ? 'byMonth' : 'byDay') + (D.teamAvg[p.team] !== null ? '<span class="kpavg">' + kp('teamAvg') + ': <b class="num">' + D.teamAvg[p.team] + '%</b></span>' : '') + '</div>' + kpLine(E.series, E.unit) + '</div>' +
       '<div class="kprow3"><div class="kpcard"><div class="kpct big"><i></i>' + kp('breakdown') + '</div>' + kpDonut(E.contrib, E.overall) + '</div>' +
       '<div class="kpcard"><div class="kpct big"><i></i>' + kp('facts') + '</div><div class="kpfacts">' + facts + '</div>' +
-      (isA ? '' : kpAttLine(R)) + '<div class="kpnoteline"><b>' + kp('notesT') + (X.notes.length ? ' (<span class="num">' + X.notes.length + '</span>)' : '') + ':</b> ' + (X.notes.length ? nl + (X.notes.length > 2 ? ' …' : '') : kp('notesNone')) + '</div>' +
+      (isA || E.wts ? '' : kpAttLine(R)) + (E.wts && R.cases && R.cases.all && R.cases.all.t ? '<div class="kpnoteline"><b>' + kp('cases') + ':</b> ' + kpCasesLine(R.cases, true) + '</div>' : '') + (E.wts && R.zeroMonths && R.zeroMonths.length ? '<div class="kpnoteline"><b>' + esc(kp('zeroM', { m: R.zeroMonths.join(' · ') })) + '</b></div>' : '') + '<div class="kpnoteline"><b>' + kp('notesT') + (X.notes.length ? ' (<span class="num">' + X.notes.length + '</span>)' : '') + ':</b> ' + (X.notes.length ? nl + (X.notes.length > 2 ? ' …' : '') : kp('notesNone')) + '</div>' +
       (U && U.tN ? '<div class="kpnoteline"><b>' + kp('zeroT') + ':</b> ' + (U.zero.length ? U.zero.map(function (z) { return '<span class="num">' + esc(z.slice(5)) + '</span>'; }).join(' · ') : kp('zeroNone')) + '</div>' : '') + '</div>' +
       '<div class="kpbanner"><img src="kpi-banner.jpg" alt=""></div></div>' +
-      '<div class="kpfoot"><span>' + esc(kp(p.team === 'SUP' && U ? 'formulaSup' : isA ? 'formulaA' : p.team === 'STN' ? 'formulaS' : 'formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: R.sickW === undefined ? 0.5 : R.sickW, b: (S.sup || {}).brk || 3, c: (S.sup || {}).chk || 3, l: (S.sup || {}).late === undefined ? 0.5 : S.sup.late })) + (E.segs && E.segs.length > 1 ? ' · ' + esc(kp('movedT')) : '') + '</span>' + kpFootR(D) + '</div>' +
+      '<div class="kpfoot"><span>' + esc(E.wts ? kp('formula2', { s: (S.v2 || {}).subLate || 30, vs: ((S.v2 || {}).vis || {}).STN || 12, ve: ((S.v2 || {}).vis || {}).ENF || 3, a: (S.v2 || {}).absMax || 3, pm: (S.v2 || {}).permMax === undefined ? 3 : S.v2.permMax, va: ((S.v2 || {}).vis || {}).ADM || 3 }) : kp(p.team === 'SUP' && U ? 'formulaSup' : isA ? 'formulaA' : p.team === 'STN' ? 'formulaS' : 'formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: R.sickW === undefined ? 0.5 : R.sickW, b: (S.sup || {}).brk || 3, c: (S.sup || {}).chk || 3, l: (S.sup || {}).late === undefined ? 0.5 : S.sup.late })) + (E.segs && E.segs.length > 1 ? ' · ' + esc(kp('movedT')) : '') + '</span>' + kpFootR(D) + '</div>' +
       '</div></div>';
   }
   /* التقرير بعرض ثابت (A4 بالعرض = 1123 بكسل) ويتصغّر على الشاشة الصغيرة */
@@ -4485,6 +4519,9 @@
       [kp('workDays'), function (r) { return r.raw.workDays; }], [kp('stnI'), function (r) { return r.raw.stn; }], [kp('enfI'), function (r) { return r.raw.enf; }], [kp('vio'), function (r) { return r.raw.vio; }],
       [kp('fines'), function (r) { return r.raw.fines; }], [kp('ops'), function (r) { return r.raw.ops; }], [kp('perDay'), function (r) { return r.raw.perDay; }], [kp('cdcN'), function (r) { return r.raw.cdc; }],
       [kp('arrOk'), function (r) { return r.raw.arrN ? r.raw.arrOk + '/' + r.raw.arrN : ''; }], [kp('arrAvg'), function (r) { return r.raw.arrAvg; }], [kp('present'), function (r) { return r.raw.present; }], [kp('absent'), function (r) { return r.raw.absent; }]];
+    if (K.d.rank.some(function (r) { return r.wts; })) {   // 2.26: معايير 2027 بعد التقدير
+      cols.splice.apply(cols, [7, 0].concat(['perf', 'dist', 'sub', 'uni', 'pres'].map(function (k) { return [kp(k), function (r) { return r.scores[k]; }]; }).concat([[kp('perfX'), function (r) { return r.raw.perfX; }]])));
+    }
     var rows = kpRows();
     var a = document.createElement('a');
     a.href = URL.createObjectURL(X.write([{ name: 'KPI', rtl: st.lang !== 'en', freeze: 'D4', cols: cols.map(function (c, i) { return i === 2 ? 26 : 11; }), merges: ['A1:' + X.colName(cols.length - 1) + '1'],
@@ -4793,7 +4830,7 @@
     var gl = function (x) { return x.group === 'SUP' ? kp('SUP1') + ' · ' + kp(x.base) : kp(x.group); };
     var card = function (x) {
       var r = x.rating || {}, it = r.items || [];
-      return '<div class="card kprc" data-remp="' + esc(x.id) + '"><div class="kprch"><div><b>' + esc(kpName(x)) + '</b><div class="muted"><span class="num">' + esc(x.id) + '</span> · ' + esc(gl(x)) + '</div></div><div class="kprsc num" data-rsc>' + (r.score ? r.score + '%' : '—') + '</div></div>' +
+      return '<div class="card kprc" data-remp="' + esc(x.id) + '"><div class="kprch"><div><b>' + esc(kpName(x)) + '</b><div class="muted"><span class="num">' + esc(x.id) + '</span> · ' + esc(gl(x)) + '</div></div><div class="kprsc num" data-rsc>' + (r.score ? r.score + '%' : '—') + '</div></div>' + (x.cases && x.cases.all && x.cases.all.t ? '<div class="muted kpcases">' + kp('cases') + ': ' + kpCasesLine(x.cases) + '</div>' : '') +
         R.items.map(function (lab, i) { return '<div class="kpri"><span>' + esc(lab) + '</span><div class="seg kpr5">' + [1, 2, 3, 4, 5].map(function (v) { return '<button type="button" title="' + esc(kp('r' + v)) + '" data-ri="' + i + '" data-rv="' + v + '" class="' + (it[i] === v ? 'on' : '') + '">' + v + '</button>'; }).join('') + '</div></div>'; }).join('') +
         '<textarea class="input" rows="2" data-rcm placeholder="' + esc(kp('comment')) + '">' + esc(r.comment || '') + '</textarea>' +
         '<div class="kprf"><span class="muted">' + (r.at ? esc(r.by + ' · ' + r.at) : esc(kp('notRated'))) + '</span><button type="button" class="btn primary sm" data-rsave>' + kp('save') + '</button></div></div>';
