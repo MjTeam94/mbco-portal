@@ -4015,6 +4015,7 @@
       distF: 'التوزيع قبل الوردية / التحضير', zeroF: 'ورديات بدون فحص', zeroS: 'من {n} وردية فيها موظفين', zeroT: 'ورديات بدون أي فحص (رغم حضور الموظفين)', zeroNone: 'كل الورديات فيها فحوصات.', srcVisit: 'زيارة ميدانية',
       perf: 'الأداء', dist: 'التوزيع', sub: 'التحضير', uni: 'الزي والمظهر', pres: 'التواجد والالتزام', perfX: 'الأداء الفعلي', perfXS: 'متوسط الإنجاز اليومي قبل سقف 100%', role2: 'معايير 2027',
       sickEx2: 'منها {n} عذر طبي · كلها مستبعدة من التقييم',
+      sm1: 'التقييم الحالي (قبل 2027): الدرجة تنحسب على الشهر كامل، ودرجة اليوم للتوضيح.', smTgt1: 'الهدف المرجعي {t} يومياً', smLv1: 'إجازات ({n}): {d} – مستبعدة', smSk1: 'عذر طبي ({n}): {d} – يأثر جزئياً على الحضور حسب التقييم الحالي', smEx1: 'استئذان/خروج ({n}): {d}', smCdc1: 'بلاغات CDC المستلمة: {n}',
       smT: 'ملخص الأداء', smSub: 'وش أثّر على التقييم ووين الخلل بالضبط', smLoss: 'وين راحت الدرجة', smCrit: 'المعيار', smW: 'الوزن', smGot: 'حصّل', smLost: 'خسر',
       smWhy: 'الأسباب', smDays: 'الأيام اللي نزّلت التقييم', smDay: 'اليوم', smTask: 'المهمة', smNums: 'الأرقام', smScore: 'درجة اليوم', smReason: 'السبب', smRec: 'التوصية', smNone: 'ما فيه أيام نزلت عن {t}% 👏',
       smMore: '+ {n} أيام ثانية تحت {t}%', smOk: 'أيام كاملة 100%: {n} من {d}', smPerfG: '{l} ({n} يوم): متوسط الأداء {a}%', smZero: 'أيام بدون أي فحص مسجّل: {d}',
@@ -4051,6 +4052,7 @@
       distF: 'Distribution on time / attendance', zeroF: 'Shifts without inspections', zeroS: 'of {n} shifts with staff', zeroT: 'Shifts with no inspection (staff were present)', zeroNone: 'Every shift has inspections.', srcVisit: 'field visit',
       perf: 'Performance', dist: 'Distribution', sub: 'Attendance sheet', uni: 'Uniform', pres: 'Presence', perfX: 'Actual performance', perfXS: 'average daily achievement before the 100% cap', role2: '2027 criteria',
       sickEx2: 'incl. {n} medical · all excluded from the score',
+      sm1: 'Current scoring (before 2027): the score is computed over the whole period; day scores are for illustration.', smTgt1: 'reference target {t} a day', smLv1: 'Leave ({n}): {d} – excluded', smSk1: 'Medical ({n}): {d} – partly affects attendance under current scoring', smEx1: 'Permission/exit ({n}): {d}', smCdc1: 'CDC cases received: {n}',
       smT: 'Performance summary', smSub: 'What affected the score and exactly where', smLoss: 'Where the points went', smCrit: 'Criterion', smW: 'Weight', smGot: 'Earned', smLost: 'Lost',
       smWhy: 'Reasons', smDays: 'Days that pulled the score down', smDay: 'Day', smTask: 'Task', smNums: 'Numbers', smScore: 'Day score', smReason: 'Reason', smRec: 'Recommendation', smNone: 'No days below {t}% 👏',
       smMore: '+ {n} more days below {t}%', smOk: 'Full 100% days: {n} of {d}', smPerfG: '{l} ({n} days): average performance {a}%', smZero: 'Days with no inspections recorded: {d}',
@@ -4227,6 +4229,63 @@
       '<div class="kpsmrec"><b>' + kp('smRec') + ':</b> ' + esc(rec) + '</div></div></div>' +
       '<div class="kpcard"><h3 class="kpct">' + kp('smDays') + '</h3>' + tbl + '</div>' +
       '<div class="kpfoot"><span>' + esc(kp('formula2', { s: ((D.settings || {}).v2 || {}).subLate || 30, vs: (((D.settings || {}).v2 || {}).vis || {}).STN || 12, ve: (((D.settings || {}).v2 || {}).vis || {}).ENF || 3, a: ((D.settings || {}).v2 || {}).absMax || 3, pm: 3, va: (((D.settings || {}).v2 || {}).vis || {}).ADM || 3 })) + '</span>' + kpFootR(D) + '</div></div>';
+  }
+  /* 2.26: ملخص التقييم الحالي (قبل KPI2_FROM) – من تفاصيل الأيام raw.days1 ودرجة كل يوم من المنحنى */
+  function kpSummary1(E, D) {
+    var R = E.raw || {}, days = R.days1 || [], p = E.profile, S = D.settings || {}, W = (S.weights || {})[p.team] || {}, C = E.contrib || {}, TH = 85, T = S.target || 25;
+    if (!days.length) return '';
+    var ser = {}; (E.series || []).forEach(function (x) { ser[x.k] = x.overall; });
+    var dl = function (L) { return L.map(function (x) { return x.d.slice(8) + '/' + x.d.slice(5, 7); }).join('، '); };
+    var isSup = p.team === 'SUP', isAdm = p.team === 'ADM';
+    var tl = function (x) { return x.loc || (x.r ? kp('tS') : kp('tI')); };
+    var ks = Object.keys(W).filter(function (k) { return W[k] > 0; }).sort(function (a, b) { return (W[b] - (C[b] || 0)) - (W[a] - (C[a] || 0)); });
+    var loss = '<table class="kpsmt"><thead><tr><th>' + kp('smCrit') + '</th><th>' + kp('smW') + '</th><th>' + kp('smGot') + '</th><th>' + kp('smLost') + '</th><th></th></tr></thead><tbody>' +
+      ks.map(function (k) { var w = W[k], g = C[k] || 0, l = Math.max(0, Math.round((w - g) * 10) / 10); return '<tr><td>' + esc(kp(k)) + '</td><td class="num">' + w + '</td><td class="num">' + g + '</td><td class="num ' + (l >= 5 ? 'bad' : l >= 2 ? 'warn' : '') + '">' + (l ? '−' + l : '0') + '</td><td><span class="kpsmbar"><i style="width:' + Math.min(100, w ? g / w * 100 : 0) + '%"></i></span></td></tr>'; }).join('') + '</tbody></table>';
+    var work = days.filter(function (x) { return !x.lv; }), B = [];
+    if (!isSup && !isAdm) {
+      var groups = {}; work.forEach(function (x) { if (x.a) return; var g = tl(x); (groups[g] = groups[g] || []).push(x); });
+      Object.keys(groups).map(function (g) { var L = groups[g]; return { g: g, n: L.length, a: Math.round(L.reduce(function (a, x) { return a + Math.min(100, x.ops / T * 100); }, 0) / L.length) }; })
+        .sort(function (a, b) { return a.a - b.a; }).forEach(function (o) { if (o.a < 90) B.push(['bad', kp('smPerfG', { l: o.g, n: o.n, a: o.a }) + ' · ' + kp('smTgt1', { t: T })]); });
+      var zero = work.filter(function (x) { return !x.a && !x.ops && !x.cdc; }); if (zero.length) B.push(['bad', kp('smZero', { d: dl(zero) })]);
+    }
+    var ab = work.filter(function (x) { return x.a; }); if (ab.length) B.push(['bad', kp('smAbs', { n: ab.length, d: dl(ab) }).replace(/ – .*$/, '')]);
+    var lt = work.filter(function (x) { return !x.a && x.lt; }); if (lt.length) B.push(['warn', kp('smLate', { n: lt.length, d: dl(lt) })]);
+    var ex = work.filter(function (x) { return !x.a && x.ex; }); if (ex.length) B.push(['warn', kp('smEx1', { n: ex.length, d: dl(ex) })]);
+    var sk = days.filter(function (x) { return x.lv && x.sk; }), lv = days.filter(function (x) { return x.lv && !x.sk; });
+    if (sk.length) B.push(['warn', kp('smSk1', { n: sk.length, d: dl(sk) })]); if (lv.length) B.push(['ok', kp('smLv1', { n: lv.length, d: dl(lv) })]);
+    var nt = work.filter(function (x) { return x.notes; }); if (nt.length) B.push(['warn', kp('smNotes', { d: nt.map(function (x) { return x.d.slice(8) + '/' + x.d.slice(5, 7) + ' (' + x.notes.join('، ') + ')'; }).join(' · ') })]);
+    var sup = work.filter(function (x) { return x.r; });
+    var dN = sup.filter(function (x) { return !x.r.ds; }), dL = sup.filter(function (x) { return x.r.ds && !x.r.ot; }), sN = sup.filter(function (x) { return !x.r.a; });
+    if (dN.length) B.push(['bad', kp('smDistN', { d: dl(dN) })]); if (dL.length) B.push(['warn', kp('smDistL', { d: dl(dL) })]); if (sN.length) B.push(['bad', kp('smSubN', { d: dl(sN) })]);
+    var cdcN = work.reduce(function (a, x) { return a + (x.cdc || 0); }, 0); if (cdcN && p.team === 'ENF') B.push(['ok', kp('smCdc1', { n: cdcN })]);
+    var full = work.filter(function (x) { return ser[x.d] !== null && ser[x.d] !== undefined && ser[x.d] >= 99.95; }).length;
+    B.push(['ok', kp('smOk', { n: full, d: work.length })]);
+    var why = function (x) {
+      var Rs = [];
+      if (x.a) return [kp(x.wd ? 'rWd' : 'rAbs')];
+      if (x.r) { if (!x.r.ds) Rs.push(kp('rDistN')); else if (!x.r.ot) Rs.push(kp('rDistL')); if (!x.r.a) Rs.push(kp('rSubN')); }
+      else if (!isAdm && x.ops < T) Rs.push(x.enf !== undefined ? kp('rInsE', { e: x.enf, v: x.vio, o: x.ops, t: T }) : kp('rIns', { o: x.ops, t: T }));
+      if (x.lt) Rs.push(kp('rLate')); else if (x.ex) Rs.push(kp('smEx1', { n: 1, d: '' }).replace(/ \(.*$/, ''));
+      if (x.notes) Rs.push(kp('rNote', { c: x.notes.join('، ') }));
+      return Rs;
+    };
+    var low = work.filter(function (x) { var o = ser[x.d]; return x.a || (o !== null && o !== undefined && o < TH) || (!isSup && !isAdm && !x.r && x.ops < T * 0.6); })
+      .map(function (x) { return { x: x, o: x.a ? 0 : ser[x.d] }; }).sort(function (a, b) { return (a.o === null || a.o === undefined ? 50 : a.o) - (b.o === null || b.o === undefined ? 50 : b.o); });
+    var MAX = 14, shown = low.slice(0, MAX).sort(function (a, b) { return a.x.d < b.x.d ? -1 : 1; });
+    var tbl = low.length ? '<table class="kpsmt kpsmd"><thead><tr><th>' + kp('smDay') + '</th><th>' + kp('smTask') + '</th><th>' + kp('smNums') + '</th><th>' + kp('smScore') + '</th><th>' + kp('smReason') + '</th></tr></thead><tbody>' +
+      shown.map(function (o) { var x = o.x, n = x.a ? '—' : x.r ? (x.r.ds ? '✓' : '✗') + ' ' + kp('dist') + ' · ' + (x.r.a ? '✓' : '✗') + ' ' + kp('sub') : '<span class="num">' + x.ops + '/' + T + '</span>';
+        return '<tr><td>' + kpSumDay(x) + '</td><td>' + esc(tl(x)) + '</td><td>' + n + '</td><td class="num ' + ((o.o || 0) < 60 ? 'bad' : 'warn') + '"><b>' + (o.o === null || o.o === undefined ? '—' : o.o + '%') + '</b></td><td>' + esc(why(x).join(' · ')) + '</td></tr>'; }).join('') +
+      '</tbody></table>' + (low.length > MAX ? '<p class="kpsmmore">' + esc(kp('smMore', { n: low.length - MAX, t: TH })) + '</p>' : '') : '<p class="kpsmmore">' + esc(kp('smNone', { t: TH })) + '</p>';
+    var top = ks[0], tl0 = top && (W[top] - (C[top] || 0));
+    var wg = (function () { var g = {}; work.forEach(function (x) { if (!x.a && !x.r) { var k = tl(x); g[k] = (g[k] || 0) + Math.max(0, T - x.ops); } }); return Object.keys(g).sort(function (a, b) { return g[b] - g[a]; })[0] || ''; })();
+    var rec = !top || tl0 < 3 ? kp('recOk') : top === 'prod' ? kp('recPerf', { t: T, l: wg }) : top === 'att' || top === 'punc' ? kp('recAtt') : top === 'distatt' ? kp('recSup') : top === 'visit' ? kp('recVis', { n: '' }).replace(/ \.$/, '.') : top === 'notes' ? kp('recNotes') : kp('recOk');
+    return '<div class="kpsheet kpsum ' + kpTheme() + '" id="kpSheet2" dir="' + (st.lang === 'en' ? 'ltr' : 'rtl') + '">' +
+      kpHead(kp('smT') + ' — ' + kpName(p), kp('smSub'), D) +
+      '<div class="kpsmrow"><div class="kpcard"><h3 class="kpct">' + kp('smLoss') + ' <span class="num kpsmo">' + E.overall + '%</span></h3>' + loss + '<p class="kpsmmore">' + esc(kp('sm1')) + '</p></div>' +
+      '<div class="kpcard"><h3 class="kpct">' + kp('smWhy') + '</h3><ul class="kpsmul">' + B.map(function (b) { return '<li class="' + b[0] + '">' + esc(b[1]) + '</li>'; }).join('') + '</ul>' +
+      '<div class="kpsmrec"><b>' + kp('smRec') + ':</b> ' + esc(rec) + '</div></div></div>' +
+      '<div class="kpcard"><h3 class="kpct">' + kp('smDays') + '</h3>' + tbl + '</div>' +
+      '<div class="kpfoot"><span></span>' + kpFootR(D) + '</div></div>';
   }
   /* 2.26: نصيب الإداري من الحالات (كل نظام + الإجمالي) */
   function kpCasesLine(C, noAll) {
@@ -4571,7 +4630,7 @@
       (U && U.tN ? '<div class="kpnoteline"><b>' + kp('zeroT') + ':</b> ' + (U.zero.length ? U.zero.map(function (z) { return '<span class="num">' + esc(z.slice(5)) + '</span>'; }).join(' · ') : kp('zeroNone')) + '</div>' : '') + '</div>' +
       '<div class="kpbanner"><img src="kpi-banner.jpg" alt=""></div></div>' +
       '<div class="kpfoot"><span>' + esc(E.wts ? kp('formula2', { s: (S.v2 || {}).subLate || 30, vs: ((S.v2 || {}).vis || {}).STN || 12, ve: ((S.v2 || {}).vis || {}).ENF || 3, a: (S.v2 || {}).absMax || 3, pm: (S.v2 || {}).permMax === undefined ? 3 : S.v2.permMax, va: ((S.v2 || {}).vis || {}).ADM || 3 }) : kp(p.team === 'SUP' && U ? 'formulaSup' : isA ? 'formulaA' : p.team === 'STN' ? 'formulaS' : 'formula', { eq: S.vioEq, t: S.target, m: S.cdcMin, vio: '', sw: R.sickW === undefined ? 0.5 : R.sickW, b: (S.sup || {}).brk || 3, c: (S.sup || {}).chk || 3, l: (S.sup || {}).late === undefined ? 0.5 : S.sup.late })) + (E.segs && E.segs.length > 1 ? ' · ' + esc(kp('movedT')) : '') + '</span>' + kpFootR(D) + '</div>' +
-      '</div>' + (E.wts ? kpSummary(E, D) : '') + '</div>';
+      '</div>' + (E.wts ? kpSummary(E, D) : kpSummary1(E, D)) + '</div>';
   }
   /* التقرير بعرض ثابت (A4 بالعرض = 1123 بكسل) ويتصغّر على الشاشة الصغيرة */
   function kpFit() {
