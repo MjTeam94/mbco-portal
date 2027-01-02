@@ -180,7 +180,7 @@
       S3.all = S3.ins + S3.vio + S3.cdc;
       var cell = function (n, t) { return fmt(n) + '  (' + pc(n, t) + ')'; };
       B.push({ t: 'h3', x: T.rtT });
-      B.push({ t: 'table', head: [T.no, T.rt, T.a_ins, T.a_vio, T.a_cdc, T.rtAll], widths: [500, 1300, 1800, 1700, 1700, 1600], num: [0, 2, 3, 4, 5],
+      B.push({ t: 'table', head: [T.no, T.rt, T.a_ins, T.a_vio, T.a_cdc, T.rtAll], widths: [500, 1300, 1800, 1700, 1700, 1600], num: [0, 1, 2, 3, 4, 5], bcol: [1],
         rows: R3.map(function (r, i) { var all = r.ins + r.vio + r.cdc; return [String(i + 1), r.k, cell(r.ins, S3.ins), cell(r.vio, S3.vio), cell(r.cdc, S3.cdc), cell(all, S3.all)]; }),
         foot: ['', T.total, cell(S3.ins, S3.ins), cell(S3.vio, S3.vio), cell(S3.cdc, S3.cdc), cell(S3.all, S3.all)] });
 
@@ -306,7 +306,7 @@
         cur += '<div class="tblwrap"><table class="tbl mrtbl"><thead><tr>' + b.head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
           b.rows.map(function (r, ri) {
             var lv = (b.lvl || [])[ri] || 0, bd = (b.bold || []).indexOf(ri) >= 0;
-            return '<tr class="' + (bd ? 'mrb' : '') + '">' + r.map(function (v, i) { return '<td class="' + ((b.num || []).indexOf(i) >= 0 ? 'num' : '') + (i === 0 && lv ? ' mrl' + lv : '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>';
+            return '<tr class="' + (bd ? 'mrb' : '') + '">' + r.map(function (v, i) { return '<td class="' + ((b.num || []).indexOf(i) >= 0 ? 'num' : '') + (i === 0 && lv ? ' mrl' + lv : '') + '"' + ((b.bcol || []).indexOf(i) >= 0 ? ' style="font-weight:700"' : '') + '>' + esc(v) + '</td>'; }).join('') + '</tr>';
           }).join('') + (b.foot ? '<tr class="mrtot">' + b.foot.map(function (v, i) { return '<td class="' + ((b.num || []).indexOf(i) >= 0 ? 'num' : '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>' : '') + '</tbody></table></div>';
       }
     });
@@ -364,7 +364,7 @@
         b.rows.forEach(function (r, ri) {
           var keep = ri < b.rows.length - 1 || !!b.foot || !!keepLast, lv = (b.lvl || [])[ri] || 0, bd = (b.bold || []).indexOf(ri) >= 0;
           x += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map(function (v, i) {
-            return cell((i === 0 && lv ? (rtl ? '\u200F' : '') + (lv > 1 ? '–– ' : '– ') : '') + v, W[i], { fill: ri % 2 ? TINT : null, jc: isNum(i) ? 'center' : null, sz: 19, keep: keep, b: bd, ind: i === 0 && lv ? lv * 280 : 0, color: i === 0 && lv ? '374151' : null });
+            return cell((i === 0 && lv ? (rtl ? '\u200F' : '') + (lv > 1 ? '–– ' : '– ') : '') + v, W[i], { fill: ri % 2 ? TINT : null, jc: isNum(i) ? 'center' : null, sz: 19, keep: keep, b: bd || (b.bcol || []).indexOf(i) >= 0, ind: i === 0 && lv ? lv * 280 : 0, color: i === 0 && lv ? '374151' : null });
           }).join('') + '</w:tr>';
         });
         if (b.foot) x += '<w:tr>' + b.foot.map(function (v, i) { return cell(v, W[i], { b: true, jc: isNum(i) || i > 0 ? 'center' : null, sz: 19, fill: 'EDE3F2', keep: !!keepLast }); }).join('') + '</w:tr>';
