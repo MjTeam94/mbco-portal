@@ -28,7 +28,7 @@
       resp_note: 'Acceptance time is measured for accepted cases; arrival time for cases closed after a field response.',
       out_note: 'Each closed case is counted under its main outcome only, so the total equals the cases closed after acceptance.',
       outcome: 'Outcome', shift: 'Shift', sh1: 'First shift (07:00–15:00)', sh2: 'Second shift (15:00–23:00)', sh3: 'Third shift (23:00–07:00)', sh0: 'Outside shifts',
-      fig1: 'Figure 3.1 — Activity share (period total)', fig2: 'Figure 3.2 — Daily activity', totalRec: 'Total Records',
+      fig1: 'Figure 3.1 — Activity share (period total)', fig2: 'Figure 3.2 — Daily activity', fig3: 'Figure 3.3 — Activity by route', rt: 'Route', rtOther: 'Other routes ({n})', a_bus: 'Bus inspections (tickets + readiness)', rtT: 'Table 3.3 — Share of each activity by route', rtBus: 'Bus inspections', rtAll: 'Total', rtNote: 'Readiness inspections without a recorded route ({n}) are not shown in Figure 3.3.', totalRec: 'Total Records',
       items: { chk_clean: 'Cleanliness', chk_reader: 'Ticket validator', chk_screens: 'Screens', chk_uniform: 'Driver uniform', chk_cameras: 'CCTV cameras', chk_boarding: 'Boarding without ticket allowed' },
       oc: { offload: 'Passenger offloaded', fine: 'Violation issued', valid: 'Valid ticket found', bought: 'Ticket purchased', left: 'Passenger left before arrival', 'false': 'Incorrect report', left_patrol: 'Passenger left before patrol', nocoop: 'No patrol cooperation', unreachable: 'Driver unreachable', none: 'No outcome recorded' }
     },
@@ -53,7 +53,7 @@
       resp_note: 'يُقاس زمن الاستلام للبلاغات التي استلمها المفتشون، وزمن الوصول للبلاغات المغلقة بعد وصول ميداني.',
       out_note: 'يُحتسب كل بلاغ مغلق ضمن نتيجته الرئيسية فقط، لذا يساوي الإجمالي عدد البلاغات المغلقة بعد الاستلام.',
       outcome: 'النتيجة', shift: 'الوردية', sh1: 'الوردية الأولى (07:00–15:00)', sh2: 'الوردية الثانية (15:00–23:00)', sh3: 'الوردية الثالثة (23:00–07:00)', sh0: 'خارج الورديات',
-      fig1: 'شكل 3.1 — توزيع النشاط (إجمالي الفترة)', fig2: 'شكل 3.2 — النشاط اليومي', totalRec: 'إجمالي السجلات',
+      fig1: 'شكل 3.1 — توزيع النشاط (إجمالي الفترة)', fig2: 'شكل 3.2 — النشاط اليومي', fig3: 'شكل 3.3 — العمليات حسب المسار', rt: 'مسار', rtOther: 'مسارات أخرى ({n})', a_bus: 'فحص الحافلات (تذاكر + جاهزية)', rtT: 'جدول 3.3 — نسبة كل نشاط حسب المسار', rtBus: 'فحص الحافلات', rtAll: 'الإجمالي', rtNote: 'فحوصات الجاهزية اللي ما انسجل لها مسار ({n}) ما تظهر في شكل 3.3.', totalRec: 'إجمالي السجلات',
       items: { chk_clean: 'النظافة', chk_reader: 'قارئ التذاكر', chk_screens: 'الشاشات', chk_uniform: 'زي السائق', chk_cameras: 'الكاميرات', chk_boarding: 'السماح بالصعود دون تذاكر' },
       oc: { offload: 'إنزال الراكب', fine: 'تحرير مخالفة', valid: 'تذكرة فعّالة', bought: 'شراء تذكرة', left: 'نزل الراكب قبل الوصول', 'false': 'بلاغ غير صحيح', left_patrol: 'نزل الراكب قبل الدوريات', nocoop: 'عدم تعاون الدوريات', unreachable: 'تعذر التواصل مع السائق', none: 'بدون نتيجة مسجلة' }
     }
@@ -82,7 +82,10 @@
     var span = f.slice(0, 7) === t.slice(0, 7) ? +f.slice(8) + '–' + +t.slice(8) + ' ' + my : dTxt(f, lang) + ' – ' + dTxt(t, lang) + ' ' + t.slice(0, 4);
     return { kind: T.period, label: T.period + ' — ' + span, short: span, month: false };
   }
-  function trf(o, v) { if (o && o.lang !== 'ar' && VIO_EN[String(v).trim()]) return VIO_EN[String(v).trim()]; return o && o.tr ? o.tr(v) : v; }
+  /* 2.23.1: المطابقة بعد توحيد الكتابة (همزات · ة/ه · ى/ي · تشكيل · مسافات) عشان أي اختلاف بسيط في التبويب ما يطلّع الاسم بالعربي */
+  function vnorm(x) { return String(x || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
+  var VIO_EN_N = {}; Object.keys(VIO_EN).forEach(function (k) { VIO_EN_N[vnorm(k)] = VIO_EN[k]; });
+  function trf(o, v) { if (o && o.lang !== 'ar' && VIO_EN_N[vnorm(v)]) return VIO_EN_N[vnorm(v)]; return o && o.tr ? o.tr(v) : v; }
 
   /* ---------------- المحتوى (كتل واحدة للمعاينة وللوورد: نفس الأرقام بالضبط) ----------------
      الكتل: {t:'h1'|'h2'|'h3'|'p'|'note'|'table'|'fig'|'ul'|'pb'}. الجدول: {head, rows, widths, foot, lvl:[مستوى الإزاحة لكل صف], num:[أعمدة الأرقام]} */
@@ -170,6 +173,18 @@
     // 3) الرسوم
     B.push({ t: 'h1', x: '3. ' + T.s3, pb: true });
     B.push({ t: 'fig', k: 'donut', cap: T.fig1, w: 500 }); B.push({ t: 'fig', k: 'bars', cap: T.fig2, w: 560 });
+    if ((D.byRoute || []).length) {   // 2.26.5
+      B.push({ t: 'fig', k: 'routes', cap: T.fig3, w: 560 });
+      // جدول 3.3: العدد ونسبته من إجمالي نفس النشاط (كل عمود يجمع 100%)
+      var R3 = D.byRoute, S3 = R3.reduce(function (a, r) { a.ins += r.ins; a.vio += r.vio; a.cdc += r.cdc; return a; }, { ins: 0, vio: 0, cdc: 0 });
+      S3.all = S3.ins + S3.vio + S3.cdc;
+      var cell = function (n, t) { return fmt(n) + '  (' + pc(n, t) + ')'; };
+      B.push({ t: 'h3', x: T.rtT });
+      B.push({ t: 'table', head: [T.no, T.rt, T.a_ins, T.a_vio, T.a_cdc, T.rtAll], widths: [500, 1300, 1800, 1700, 1700, 1600], num: [0, 2, 3, 4, 5],
+        rows: R3.map(function (r, i) { var all = r.ins + r.vio + r.cdc; return [String(i + 1), r.k, cell(r.ins, S3.ins), cell(r.vio, S3.vio), cell(r.cdc, S3.cdc), cell(all, S3.all)]; }),
+        foot: ['', T.total, cell(S3.ins, S3.ins), cell(S3.vio, S3.vio), cell(S3.cdc, S3.cdc), cell(S3.all, S3.all)] });
+
+    }
     // 4) الملاحظات
     var obs = [], lst = function (a, f) { return a.map(f).join(en ? ', ' : '، '); }, dd = function (x) { return dTxt(x.d, lang) + ' (' + fmt(x.n) + ')'; };
     var wi = D.items.slice().sort(function (a, b) { return b.nok - a.nok; })[0];
@@ -241,6 +256,34 @@
     return c;
   }
 
+  /** 2.26.5 – شكل 3.3: العمليات حسب المسار (أعمدة أفقية متراكمة: فحص التذاكر · المخالفات · بلاغات CDC) */
+  function routes(D, K) {
+    var MAXR = 20, list = (D.byRoute || []).slice(), rest = list.slice(MAXR);
+    list = list.slice(0, MAXR);
+    if (rest.length) list.push(rest.reduce(function (a, r) { a.ins += r.ins; a.vio += r.vio; a.cdc += r.cdc; return a; }, { k: '__other', n: rest.length, ins: 0, vio: 0, cdc: 0 }));
+    var rowH = 38, top = 20, W = 1200, H = top + list.length * rowH + 110, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'), font = '"Noto Sans Arabic", Tahoma, Arial, sans-serif', rtl = K.lang === 'ar';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    var keys = ['ins', 'vio', 'cdc'], col = { ins: COLORS[0], vio: COLORS[2], cdc: COLORS[3] };
+    var tot = function (r) { return r.ins + r.vio + r.cdc; }, mx = Math.max.apply(null, list.map(tot).concat([1]));
+    var labW = 190, numW = 90, L0 = rtl ? 30 + numW : labW, R0 = rtl ? W - labW : W - 30 - numW, span = R0 - L0, B0 = top + list.length * rowH;
+    x.strokeStyle = '#E5E7EB'; x.fillStyle = '#' + MUTED; x.font = '18px ' + font; x.textAlign = 'center';
+    for (var g = 0; g <= 4; g++) { var xv = rtl ? R0 - span * g / 4 : L0 + span * g / 4; x.beginPath(); x.moveTo(xv, top - 6); x.lineTo(xv, B0); x.stroke(); x.fillText(fmt(Math.round(mx * g / 4)), xv, B0 + 26); }
+    list.forEach(function (r, i) {
+      var y = top + i * rowH, h = rowH * 0.62, yb = y + (rowH - h) / 2, px = rtl ? R0 : L0;
+      keys.forEach(function (k) { var w = span * r[k] / mx; if (!w) return; x.fillStyle = col[k]; if (rtl) { x.fillRect(px - w, yb, w, h); px -= w; } else { x.fillRect(px, yb, w, h); px += w; } });
+      x.fillStyle = '#' + INK; x.font = '20px ' + font; x.textAlign = rtl ? 'left' : 'right'; x.direction = rtl ? 'rtl' : 'ltr';
+      var lab = r.k === '__other' ? K.T.rtOther.replace('{n}', r.n) : K.T.rt + ' ' + r.k;
+      x.textAlign = rtl ? 'right' : 'right';
+      x.fillText(lab, rtl ? W - 20 : labW - 14, yb + h - 5);
+      x.fillStyle = '#' + MUTED; x.font = 'bold 18px ' + font; x.textAlign = rtl ? 'right' : 'left';
+      x.fillText(fmt(tot(r)), rtl ? px - 8 : px + 8, yb + h - 5);
+    });
+    var lg = [['ins', K.T.a_ins], ['vio', K.T.a_vio], ['cdc', K.T.a_cdc]], lx = 60, ly = H - 50; x.font = '20px ' + font; x.textAlign = 'left'; x.direction = 'ltr';
+    lg.forEach(function (s) { var w = x.measureText(s[1]).width + 70; x.fillStyle = col[s[0]]; x.fillRect(lx, ly, 22, 22); x.fillStyle = '#' + INK; x.fillText(s[1], lx + 30, ly + 18); lx += w; });
+    return c;
+  }
+
   /* ---------------- المعاينة (صفحات البوابة، ونفسها للـ PDF) ---------------- */
   function pages(D, o) {
     var K = content(D, o), T = K.T, esc = o.esc, dir = K.lang === 'ar' ? 'rtl' : 'ltr';
@@ -248,7 +291,7 @@
     var cover = '<div class="mrpage mrcover" dir="' + dir + '"><div class="mrline"></div><img class="mrlogo" src="mbco-logo.png" alt="Modern Bus Company Limited"><h1>' + esc(T.title) + '</h1><p class="mrsub">' + esc(T.sub) + '</p><p class="mrper">' + esc(K.P.label) + '</p>' +
       '<table class="mrdoc"><tr><th>' + esc(T.dt) + '</th><td>' + esc(T.docTitle) + '</td></tr><tr><th>' + esc(T.dn) + '</th><td></td></tr><tr><th>' + esc(T.date) + '</th><td>' + esc(dTxt(K.issued, K.lang, true)) + '</td></tr><tr><th>' + esc(T.prep) + '</th><td>' + esc(T.dept) + '</td></tr><tr><th>' + esc(T.status) + '</th><td>' + esc(K.status) + '</td></tr></table>' +
       '<p class="mrco">' + esc(T.company) + '</p></div>';
-    var out = [cover], cur = '', figs = { donut: function () { return donut(K); }, bars: function () { return bars(D, K); } };
+    var out = [cover], cur = '', figs = { donut: function () { return donut(K); }, bars: function () { return bars(D, K); }, routes: function () { return routes(D, K); } };
     var flush = function () { if (cur) out.push('<div class="mrpage" dir="' + dir + '">' + head + cur + '</div>'); cur = ''; };
     K.B.forEach(function (b) {
       if (b.pb || b.pbv) flush();
@@ -327,7 +370,7 @@
         if (b.foot) x += '<w:tr>' + b.foot.map(function (v, i) { return cell(v, W[i], { b: true, jc: isNum(i) || i > 0 ? 'center' : null, sz: 19, fill: 'EDE3F2', keep: !!keepLast }); }).join('') + '</w:tr>';
         return x + '</w:tbl>';
       };
-      var logo = addImg(imgs[0]), mark = addImg(imgs[1]), FIG = { donut: addImg(canvasBytes(donut(K))), bars: addImg(canvasBytes(bars(D, K))) };
+      var logo = addImg(imgs[0]), mark = addImg(imgs[1]), FIG = { donut: addImg(canvasBytes(donut(K))), bars: addImg(canvasBytes(bars(D, K))), routes: (D.byRoute || []).length ? addImg(canvasBytes(routes(D, K))) : null };
       var B = '';
       // الغلاف
       B += '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="' + BRAND + '"/></w:pBdr><w:spacing w:after="2400"/></w:pPr></w:p>';
